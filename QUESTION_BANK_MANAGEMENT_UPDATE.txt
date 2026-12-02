@@ -1,0 +1,22 @@
+GENII SMART ACADEMY CBT — INDIVIDUAL QUESTION BANK MANAGEMENT
+
+WHAT IS NEW
+- Teachers can view individual questions in each assigned subject bank.
+- Search question text and question type.
+- Edit question wording, type, difficulty, options and objective answer keys.
+- Disable questions so they are excluded from future student exam attempts; re-enable them when needed.
+- Delete questions that are not attached to an examination. Questions attached to an examination are protected and should be disabled instead.
+- Existing question banks and exam pools are retained. The accumulated question bank remains available.
+- Disabled questions are excluded server-side when a student starts a new attempt. Questions in an already-started attempt remain available when the student resumes.
+- Question content and answer keys used by an attempted examination are locked to protect historical results.
+
+DATABASE INSTALLATION — REQUIRED
+1. Open Supabase SQL Editor for the existing Genii Smart Academy project.
+2. Run 013_question_bank_safety_patch.sql (provided at the package root and in database/). Migration 012 was already applied for this release; migration 013 hardens answer-key history protection and supports legacy subject-linked answer keys.
+3. Confirm the query completes successfully before deploying the website files.
+
+DEPLOYMENT
+Replace the existing website files with the files in CBT_Complete_Integrated, preserving the current Supabase project URL and public anon key in supabase.js. Do not reset or recreate the database.
+
+IMPORTANT
+This update is additive. It does not delete existing questions, answer keys, exams, submissions, accounts or results. Test edit/disable/delete on a newly added test question first.

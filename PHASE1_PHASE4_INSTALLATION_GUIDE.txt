@@ -1,0 +1,60 @@
+INSTALLATION GUIDE — GENII SMART ACADEMY CBT
+============================================
+
+BEFORE YOU START
+----------------
+1. Take a fresh Supabase database backup.
+2. Confirm that migrations 005, 006, 007, 008, 009 and 010 are already applied (the administrator confirmed this for the current project).
+3. Do not rerun old migrations 005–010.
+4. Keep a copy of the currently deployed website folder so you can restore it if required.
+
+DATABASE UPDATE
+---------------
+1. Open Supabase Dashboard > SQL Editor.
+2. Open database/011_phase1_reliability_phase2_4_school_tools.sql from this package.
+3. Review the SQL, then run it once.
+4. Confirm the query completes successfully.
+5. The migration is additive: it adds an idempotent submission RPC, academic session/term tables, promotion history, a nullable academic_term_id on exams, and the promotion RPC. It does not delete existing questions, exams, submissions, accounts or results.
+6. If SQL reports an error, stop and share the exact error before attempting a manual repair. Do not repeatedly rerun a partially applied migration without inspecting the database state.
+
+WEBSITE UPDATE
+--------------
+1. Extract the ZIP.
+2. Upload the contents of CBT_Complete_Integrated to the same hosting directory as the existing portal, replacing the old website files.
+3. Keep your existing Supabase project URL and publishable/anon key in supabase.js. Do not replace it with a different project's credentials.
+4. Do not put the Supabase service-role key in any browser file.
+5. Confirm the existing Supabase Edge Functions admin-create-user and admin-manage-user remain deployed. Bulk registration uses admin-create-user.
+6. Hard-refresh the website after deployment.
+
+FIRST ADMIN CHECKS
+------------------
+- Sign in as Admin.
+- Create an academic session (e.g. 2026/2027), set it current, then create First Term and set it current.
+- Refresh the Teacher dashboard and confirm the term appears in the examination form.
+- Create a small test exam and attach the term.
+- Confirm the Admin reports page can filter the exam by class, exam and term.
+
+SAFE PROMOTION
+--------------
+- Confirm the destination class already exists and is active.
+- Review the source class student list before promoting.
+- Promotion moves all active students in the selected source class. It preserves their old submissions/results and old subject-enrolment records, copies existing subject enrolments to the destination class, and writes promotion history.
+- Test with a small test class before using the feature for a full cohort.
+
+BULK REGISTRATION CSV
+---------------------
+Use UTF-8 CSV with these headings:
+full_name,login_id,password,role,class_name
+
+Example rows:
+Ada Example,STU101,TempPass123!,student,JSS 1
+Tunde Example,TCH101,TempPass456!,teacher,
+
+Use unique login IDs and temporary passwords of at least 8 characters. Keep the CSV private because it contains passwords. Delete the local CSV securely after successful account creation and distribute credentials privately. Subject assignments must be made separately in Admin > Assignments.
+
+ROLLBACK
+--------
+If the new website has an issue, restore the previous website files. Do not drop the new database tables or columns as a first response; they are additive and may already contain academic data. Share the error and inspect the state before any database rollback.
+
+
+LATEST ADD-ON: Migration 012 enables teacher individual question management. Run 013_question_bank_safety_patch.sql after 012 for final answer-key history and legacy-subject safeguards. See QUESTION_BANK_MANAGEMENT_UPDATE.txt.

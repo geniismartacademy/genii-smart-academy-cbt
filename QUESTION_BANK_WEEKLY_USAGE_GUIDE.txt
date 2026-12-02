@@ -1,0 +1,28 @@
+GENII SMART ACADEMY CBT — QUESTION BANK AND WEEKLY ADDITIONS
+===========================================================
+
+HOW THE CURRENT QUESTION BANK WORKS
+-----------------------------------
+Questions are stored in a continuing bank for each subject. They are not tied to a particular week or term. Therefore:
+
+- Add the JSS1 Mathematics questions for Week 1 to the Mathematics bank.
+- In Week 2, choose the same JSS1 Mathematics assignment and add/import the new questions. Week 1 questions remain in the bank.
+- Repeat for Weeks 3–10. Each upload adds new questions; it does not replace earlier questions.
+- Bulk import checks for duplicate question text in the subject bank and skips duplicates by default. Untick that option only if you intentionally want repeated copies.
+- When creating an examination, choose the subject/class, select the questions that form the pool, and set how many questions each student should receive.
+- The database selects the configured number randomly from that pool for each student. Objective exams use the configured 30% Easy / 40% Medium / 30% Difficult distribution; the selected pool must contain enough questions in each difficulty. Theory exams select randomly from the theory pool.
+
+LARGE BANK IMPROVEMENTS IN THIS UPDATE
+-------------------------------------
+- Question loading now pages through Supabase results in batches of 1,000, rather than silently stopping at the usual 1,000-row response limit.
+- Duplicate checking during bulk import also checks the full subject bank, including older subject-name-linked questions.
+- The exam question pool has Select all and Clear selection controls, plus a live selected/available count.
+- Adding the selected question pool to an exam is sent in batches of 500 rows to avoid one oversized database request.
+
+IMPORTANT CURRENT DESIGN LIMITATION
+-----------------------------------
+The current database does not store a Week 1–10 label on each question. Questions accumulate in the subject bank, as described above, but the teacher cannot filter the bank by week or topic. If week/topic filtering is wanted later, it should be added as a separate optional metadata feature with a safe database migration. Do not create a new subject or a separate bank for each week just to keep adding questions.
+
+NO SQL REQUIRED FOR THIS UPDATE
+-------------------------------
+These changes use the existing questions, exams and exam_questions tables. Do not rerun earlier migrations for this update.

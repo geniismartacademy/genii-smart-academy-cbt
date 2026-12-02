@@ -1,0 +1,12 @@
+GENII SMART ACADEMY CBT — UPDATE CHANGELOG
+
+- Added database/011_phase1_reliability_phase2_4_school_tools.sql.
+- Added server-side idempotent student exam submission RPC.
+- Added local answer cache and online reconnection synchronisation to student_dashboard.html.
+- Added same-device cached attempt recovery support.
+- Added academic session and term administration.
+- Added optional academic term assignment to teacher-created examinations.
+- Added admin report filters, per-exam rankings, CSV export and printable report cards.
+- Added transactional class promotion and promotion history.
+- Added CSV bulk account creation using the existing admin-create-user Edge Function.
+- Preserved single-school scope and existing records.

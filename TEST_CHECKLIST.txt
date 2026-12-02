@@ -1,0 +1,44 @@
+CBT PHASE 3 — TEST CHECKLIST
+
+Before testing
+[ ] Supabase backup completed
+[ ] Phase 1 migration already applied
+[ ] 002_cbt_phase3_alignment.sql applied without errors
+[ ] First Admin Auth user created and linked to profiles
+[ ] admin-create-user Edge Function deployed
+[ ] Function secrets set; service_role secret not placed in browser code
+[ ] Portal hosted on localhost or HTTPS
+
+Admin test
+[ ] Sign in with Admin login ID
+[ ] Create two different classes
+[ ] Create two subjects
+[ ] Create one Teacher account
+[ ] Create one Student account with a class
+[ ] Assign Teacher to subject + class
+[ ] Assign Student to subject + their class
+
+Teacher test
+[ ] Sign in as Teacher
+[ ] Add two theory questions
+[ ] Create and publish an exam for assigned subject/class
+[ ] Confirm the exam appears in the question list and student portal
+
+Student test
+[ ] Sign in as Student
+[ ] Confirm only assigned published exam appears
+[ ] Start exam and note question order
+[ ] Save an answer, refresh/resume, confirm order and answer are preserved
+[ ] Submit exam
+[ ] Confirm submitted script appears for Teacher
+
+Marking test
+[ ] Teacher marks each question from 1 to 10 (or leaves unanswered blank)
+[ ] Confirm total = sum of awarded marks
+[ ] Confirm maximum = question count × 10
+[ ] Confirm percentage = total / maximum × 100
+[ ] Publish result
+[ ] Student can view marks and feedback after publication
+[ ] Student cannot see marks before result publication
+
+Record any error message exactly, including the page and action that caused it.

@@ -1,0 +1,18 @@
+GENII SMART ACADEMY CBT — ANSWER REVIEW COLOURS
+
+In the student's published marked-script review:
+- Correct MCQ options are highlighted RED.
+- The student's chosen option is highlighted BLUE when it is incorrect.
+- If the student selected the correct option, it remains RED and is labelled both
+  "Your choice" and "Correct" so the two meanings remain clear.
+- For objective fill-in-the-gap questions, the correct/accepted answer is shown
+  in RED and the student's response in BLUE.
+- Theory questions continue to show the student's response and teacher marking;
+  the teacher's manual feedback remains authoritative.
+
+Security:
+Answer keys are returned only by the get_published_submission_answer_keys RPC,
+which verifies that the logged-in student owns the submission and the result has
+been published. Run database/009_published_answer_review.sql once before using
+the updated student dashboard. No question, submission, mark, or answer-key data
+is deleted by this migration.

@@ -1,0 +1,51 @@
+TEST CHECKLIST — COMPLETE BEFORE REAL EXAMINATIONS
+==================================================
+
+PHASE 1 — SECURITY / RELIABILITY
+[ ] Student cannot SELECT rows directly from public.questions.
+[ ] Student starts an exam; the RPC returns question text, type and options only.
+[ ] Confirm no difficulty or correct-answer field is present in the student RPC response.
+[ ] Starting the same exam again does not create a second submission.
+[ ] Student answers are saved to the server while online.
+[ ] Disconnect internet during an active test; enter more answers and confirm the page reports local caching.
+[ ] Restore internet; confirm the page reports successful synchronisation.
+[ ] Refresh/resume online and confirm server-saved answers remain.
+[ ] Submit twice (simulate retry); confirm there is only one submitted attempt.
+[ ] Let a test attempt expire; confirm the database deadline is authoritative and late unsaved changes are not accepted.
+[ ] Confirm objective marks are created by the database and remain unpublished until teacher release.
+[ ] Confirm teacher/admin can still manage questions and answer keys.
+
+PHASE 2 — DASHBOARDS
+[ ] Admin navigation links reach each dashboard section.
+[ ] Admin account filter shows All / Students / Teachers correctly.
+[ ] Edit, Disable/Reactivate, Reset Password and Delete actions retain distinct colours and work.
+[ ] Teacher dashboard works on desktop and mobile.
+[ ] Student dashboard works on desktop and mobile.
+[ ] Student screen does not show Easy / Medium / Difficult labels.
+[ ] Teacher can still see difficulty in the question bank and exam pool.
+
+PHASE 3 — REPORTING
+[ ] Create and mark a test exam; publish the result.
+[ ] Admin report view includes only published, graded results.
+[ ] Filter by class.
+[ ] Filter by examination.
+[ ] Filter by academic term.
+[ ] Confirm rankings are calculated separately for each exam and tied percentages share a rank.
+[ ] Export CSV and open it in Excel/LibreOffice.
+[ ] Print report cards or Save as PDF.
+
+PHASE 4 — SCHOOL MANAGEMENT
+[ ] Create an academic session and mark it current.
+[ ] Create terms and switch the current term.
+[ ] Teacher can select an academic term when creating an exam.
+[ ] Confirm an exam linked to a term appears under that term in reports.
+[ ] Create two test classes and a test student with subject enrolment.
+[ ] Promote the test student; confirm profile class changes, subject enrolment is copied, promotion history is recorded, and old results remain.
+[ ] Import a small CSV with one student and one teacher test account.
+[ ] Confirm invalid rows are reported without preventing valid rows from being created.
+[ ] Assign subjects to newly bulk-created accounts.
+
+FINAL LIVE READINESS
+[ ] Test separately with Admin, Teacher and Student accounts.
+[ ] Use a new test examination, not a live school examination, for all destructive/edge-case checks.
+[ ] Confirm backup exists and staff know the exam-day support procedure.

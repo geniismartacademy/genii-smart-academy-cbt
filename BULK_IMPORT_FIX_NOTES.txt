@@ -1,0 +1,17 @@
+CBT BULK QUESTION IMPORT FIX
+
+This update addresses the Word-reader error and improves import feedback.
+
+Changes:
+- Added the Mammoth browser library required to read .docx files.
+- Added explicit browser-library checks for Word, PDF, Excel and CSV parsing.
+- Added normalized question comparison (case, repeated spaces and common curly quotes) for duplicate detection.
+- Improved preview status to show how many questions were detected, how many already exist, and how many are new.
+- Improved the all-duplicates message so the teacher knows they can untick the duplicate-skip option to intentionally import repeats.
+
+Important:
+- The browser must have an internet connection when opening the Teacher Dashboard because the PDF.js, SheetJS and Mammoth libraries are loaded from public CDNs.
+- Word import supports .docx, not legacy .doc files.
+- PDF extraction works for text-based PDFs. Scanned/image-only PDFs need OCR and are not supported by this importer.
+- Excel/CSV expects a column headed Question, Question Text, Questions, or similar; otherwise it reads the first column.
+- This is a code/package correction only. It has passed local JavaScript syntax and ZIP integrity checks, but has not been tested against your live Supabase project.

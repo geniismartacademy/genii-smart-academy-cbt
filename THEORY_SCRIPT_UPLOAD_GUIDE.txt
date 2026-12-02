@@ -1,0 +1,64 @@
+GENII SMART ACADEMY CBT — COMBINED THEORY SCRIPT UPLOAD
+=======================================================
+
+WHAT THIS UPDATE ADDS
+---------------------
+- Students retain the existing typed theory-answer boxes.
+- Students can select several handwritten script page photos together, preview image pages, and remove unclear pages before uploading.
+- Students can take a photo using a supported phone camera or computer webcam; captured photos join the preview list before upload.
+- PDF, DOC and DOCX files are also accepted.
+- Uploads are attached to the whole examination attempt, not individual questions.
+- Teachers can open original uploaded files while marking typed answers.
+- Teachers can draw directly on uploaded image pages with a mouse or touchscreen and save the marked page as a separate PNG copy.
+- For PDF and Word files, teachers download/open the original in a PDF/Word editor and upload the marked PDF/Word/image copy.
+- Marked copies are accessible to the student from View marked script after the teacher saves marks and publishes the result.
+- Original student uploads are retained separately from marked copies.
+
+FILE RULES
+----------
+- Accepted extensions: JPG, JPEG, PNG, WEBP, PDF, DOC and DOCX.
+- Maximum size per file: 15 MB.
+- Use clear, readable, upright page photos with good lighting.
+- Review the selected page previews and click Upload selected pages/files. You can add more pages later. Manual submission is blocked while selected files remain unuploaded. If time expires, the app attempts to upload selected files before submitting; if the network fails, the student must reconnect and retry.
+- Phone capture uses the browser camera file input. The computer webcam button uses browser camera permission and requires HTTPS (or localhost).
+
+INSTALLATION — IMPORTANT
+------------------------
+1. Make a fresh backup of the CBT Supabase database and keep a copy of the currently deployed CBT portal folder.
+2. Confirm this is the CBT Supabase project, not the separate public website/blog Supabase project.
+3. Open the CBT Supabase project > SQL Editor.
+4. Migration 014 has already been run for this installation. DO NOT run it again.
+5. Open database/015_theory_script_storage_publication_guard.sql and run it ONCE. This tightens private-file access so students cannot read script files after submitting until the result is published.
+6. Confirm the SQL Editor reports success. Keep the submission-scripts bucket private (public=false).
+7. Deploy the updated contents of CBT_Complete_Integrated to the existing CBT portal hosting folder, keeping the current supabase.js URL and publishable/anon key unchanged.
+8. Hard-refresh the student and teacher dashboards.
+
+TEST BEFORE SCHOOL-WIDE USE
+---------------------------
+Use a test student, test teacher and a test theory examination.
+1. Start a theory exam as the student.
+2. Type answers in one or more answer boxes.
+3. Select several JPG/PNG page photos in one selection and upload them.
+4. Use the camera control to add another photo if the device supports it.
+5. Upload a PDF or DOCX as an additional test.
+6. Confirm all uploads appear in the student's upload list and then submit the exam.
+7. Sign in as the assigned teacher and open the submitted script.
+8. Confirm typed answers and uploaded files are visible.
+9. Open an image and draw a mark/comment on it; save the marked copy.
+10. Upload a marked PDF or Word file for a document test.
+11. Enter question marks and feedback, then save and publish.
+12. Sign back in as the student and open View marked script. Confirm marked copies can be downloaded.
+13. Confirm a different student cannot see these files.
+
+IMPORTANT LIMITATIONS
+---------------------
+- Image uploads can be annotated in the teacher browser using mouse or touchscreen.
+- PDF and Word originals can be opened/downloaded, but in-browser pen annotation of those document formats is not included in this version. Mark them in a PDF/Word editor and upload the marked copy.
+- This development environment cannot access the school's live Supabase database or run a real authenticated student/teacher upload test. The SQL must be run by the school administrator and the test checklist above must be completed before production use.
+- Do not share or expose the Supabase service-role key. The browser uses only the existing publishable/anon key.
+
+ROLLBACK / TROUBLESHOOTING
+--------------------------
+- If the updated front-end has a problem, restore the previous portal files from the backup.
+- Do not drop the new table or bucket as an immediate fix; uploaded scripts may already exist. Share the exact error and inspect the database/storage state first.
+- If upload fails, check that migration 014 succeeded, the student has an active internet connection, each file is 15 MB or smaller, and its type is supported.

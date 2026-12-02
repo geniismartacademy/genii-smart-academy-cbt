@@ -1,0 +1,51 @@
+AUTHORITATIVE PORTAL FILES
+--------------------------
+index.html
+admin_dashboard.html
+teacher_dashboard.html
+student_dashboard.html
+change_password.html
+shared.js
+styles.css
+supabase.js
+
+SUPABASE EDGE FUNCTIONS
+----------------------
+supabase/functions/admin-create-user/index.ts
+supabase/functions/admin-manage-user/index.ts
+supabase/functions/change-own-password/index.ts
+
+DATABASE MIGRATIONS
+-------------------
+database/002_cbt_phase3_alignment.sql
+database/003_genii_smart_academy_phase4.sql
+database/004_exam_security_monitoring.sql
+database/005_school_activity_monitoring.sql
+database/006_combined_account_and_provisional_results.sql
+database/007_optional_password_repair.sql
+database/008_teacher_delete_unattempted_exams.sql
+database/009_published_answer_review.sql
+database/010_secure_student_question_delivery.sql
+database/011_phase1_reliability_phase2_4_school_tools.sql
+database/012_question_bank_management.sql
+database/013_question_bank_safety_patch.sql
+database/014_theory_script_uploads.sql (already applied; do not rerun)
+database/015_theory_script_storage_publication_guard.sql (already applied; do not rerun)
+
+REFERENCE / SUPPORT FILES
+-------------------------
+reference/001_cbt_multi_role_upgrade_ALREADY_APPLIED.sql (reference only; do not rerun)
+assets/ (older/reference UI assets; top-level HTML files are authoritative)
+PHASE1_PHASE4_RELEASE_NOTES.txt
+PHASE1_PHASE4_INSTALLATION_GUIDE.txt
+PHASE1_PHASE4_TEST_CHECKLIST.txt
+PHASE1_PHASE4_CHANGELOG.txt
+
+THEORY SCRIPT UPLOAD UPDATE
+- Student dashboard: multi-file script uploads, pre-upload image previews and page removal, phone camera capture, and computer webcam capture.
+- Teacher dashboard: view original uploads, annotate image pages, and upload externally marked document copies.
+- database/014_theory_script_uploads.sql: already applied by school administrator; do not rerun.
+- database/015_theory_script_storage_publication_guard.sql: run once to enforce student access only while in-progress or after result publication.
+
+GITHUB PAGES DEPLOYMENT
+- GITHUB_PAGES_DEPLOYMENT_GUIDE.txt

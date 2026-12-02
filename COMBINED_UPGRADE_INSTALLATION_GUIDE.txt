@@ -1,0 +1,107 @@
+GENII-SMART ACADEMY — COMBINED ACCOUNT, PASSWORD, EXAM AND RESULTS UPGRADE
+Build based on the uploaded Teacher Marking Fix / School Activity Monitor ZIP.
+
+CONTENTS
+- Updated website dashboards and login page
+- change_password.html
+- database/006_combined_account_and_provisional_results.sql
+- supabase/functions/admin-create-user/index.ts (updated)
+- supabase/functions/admin-manage-user/index.ts (new)
+- supabase/functions/change-own-password/index.ts (new)
+
+BEFORE INSTALLING
+1. Make a backup/export of your Supabase database and current website folder.
+2. Do not rerun Phase 1, 002, 003 or 004. Those were already applied. The combined SQL safely reapplies 005 if it was installed earlier.
+3. Run the supplied Genii_Smart_Academy_Combined_005_006_Upgrade.sql once in Supabase SQL Editor. It includes migration 005 (safe to rerun if already installed) followed by migration 006. Do not run 006 separately if you have already run the combined file.
+4. Confirm it completes successfully before replacing the website files.
+
+EDGE FUNCTIONS
+Deploy/redeploy all three folders in Supabase Dashboard > Edge Functions:
+- admin-create-user
+- admin-manage-user
+- change-own-password
+
+For these functions, keep the project secrets SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY configured. The service-role key must remain only in Edge Function secrets, never in browser files. These functions validate the signed-in user and their admin/owner role themselves. If the Dashboard asks about JWT verification, use the same setting as the existing admin-create-user function in this project; the function performs its own auth.getUser() validation.
+
+WEBSITE
+Replace the website files with the contents of this ZIP, preserving supabase.js values for your own project. Do not overwrite supabase.js with another project's credentials. Open index.html using the same hosting method you currently use.
+
+FEATURES INCLUDED
+- Admin account management: edit name/login ID/class, disable/reactivate, reset password, delete only if protected exam records do not exist.
+- Admin-created accounts receive a first-login password-change requirement.
+- Existing active teacher/student accounts are also required to change their current password on next sign-in after migration 006.
+- Teachers and students can use Change password from their dashboards.
+- Password values are sent to Supabase Auth and are not stored in plaintext in application tables.
+- Teacher exam edit, disable/reactivate, and delete when there are no attempts. Database trigger blocks deletion when attempts exist.
+- Objective submission trigger now calculates provisional objective score and percentage immediately. The result remains provisional until teacher review and release.
+- Teacher marking continues to save question marks and release final results.
+- Mark edits are captured in append-only mark_change_audit with actor and timestamp.
+- Existing school activity monitor remains in place.
+
+IMPORTANT LIMITATIONS / SECURITY NOTES
+- Do not disable Supabase Auth email/password sign-in. The browser login uses password authentication with the administrator-issued login alias.
+- Public sign-up should be disabled in Supabase Authentication settings. The app itself does not expose a sign-up form, and an unprofiled Auth user cannot enter a role dashboard.
+- The admin account reset action lets the administrator set a temporary password. Share it privately with the account holder; they must change it at next login.
+- Account deletion is intentionally blocked if the account owns exams or a student has submissions. Disable instead to preserve records.
+- Teacher exam deletion is blocked by a database trigger if any submission exists. Disable the exam instead.
+- Provisional auto-score is calculated for objective exams only. Theory answers remain for teacher marking.
+- This package has passed local JavaScript syntax and ZIP integrity checks only. It has NOT been deployed or tested against the live Supabase project. Verify using a test teacher/student before production use.
+
+
+PASSWORD MANAGEMENT REPAIR
+--------------------------
+Teacher and student passwords are now optional to change. First login goes
+directly to the correct dashboard; no forced password-change redirect remains.
+Users may open Change password from their dashboard whenever they wish.
+
+For a fresh installation, use the corrected database/006_combined_account_and_provisional_results.sql.
+For an installation where the previous 006 migration was already applied, run
+database/007_optional_password_repair.sql once. This clears the legacy
+must_change_password flag and restores current_user_role() so active accounts
+are not blocked by that legacy flag.
+
+Deploy the updated Supabase Edge Functions:
+  supabase/functions/admin-create-user
+  supabase/functions/admin-manage-user
+  supabase/functions/change-own-password
+
+Admin password resets continue to use admin-manage-user. Resetting a password
+does not force the teacher/student to change it again at next login.
+No exam attempts, submissions, marks, questions, or student records are deleted.
+
+
+EXAM DELETION REPAIR (008)
+For an existing installation, run database/008_teacher_delete_unattempted_exams.sql once in the Supabase SQL Editor. This adds teacher delete permission only for exams created by that teacher in an assigned subject/class. Existing database trigger protection continues to reject deletion if any submission/attempt exists. Admin permissions and all existing exam/mark data are preserved.
+
+ANSWER-REVIEW COLOUR UPDATE (Migration 009)
+------------------------------------------
+To show correct answers in red and the student's selected answers in blue
+when a published marked script is opened, run database/009_published_answer_review.sql
+once in Supabase SQL Editor. Then upload the updated website files from this package.
+The answer-key lookup is restricted to the authenticated student who owns the
+submission and only works after result_published is true. Correct answers are not
+made available during an active examination or before results are published.
+
+SECURE STUDENT QUESTION DELIVERY (MIGRATION 010)
+------------------------------------------------
+For the secure-question-delivery update, run database/010_secure_student_question_delivery.sql
+once in Supabase SQL Editor AFTER migrations 005–009 have been applied.
+
+Then replace the website files with the updated files in this package. The student
+examination page now calls start_student_exam() to let Supabase select the question
+set using the exam's difficulty counts and create the attempt with its trusted server
+deadline. Students receive only question text, type and options. They no longer read
+the questions table directly or receive difficulty values. Resume and published-script
+review use a student-owned submission RPC that also omits difficulty.
+
+Migration 010 is additive and does not delete or rewrite existing accounts, questions,
+exams, submissions, marks or results. It blocks direct student-side submission creation;
+new attempts must be created through the secure RPC. Keep the service-role key out of
+all browser files.
+
+After applying it, test with a test student account: start an objective exam, confirm
+that no difficulty field is returned in the browser's question payload, save and resume,
+submit, then publish a result and open the marked script. Also confirm that a student
+cannot select rows directly from public.questions. Teachers and admins should still be
+able to manage the question bank. This package has not been tested against your live
+Supabase project; verify with test accounts before a live examination.

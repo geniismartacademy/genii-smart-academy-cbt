@@ -1,0 +1,46 @@
+GENII SMART ACADEMY CBT — GITHUB PAGES DEPLOYMENT
+=================================================
+
+BEFORE YOU START
+----------------
+- Keep a backup of the currently working GitHub repository (download its ZIP or create a separate backup branch).
+- Confirm that the repository is connected to the CBT Supabase project, not the separate Genii-Smart Academy website/blog project.
+- The included supabase.js already points to the CBT project URL. Do not replace it with the website project's URL.
+- Migration 014 has already been run. Migration 015 has been run by the administrator. Do not run either migration again during this file deployment.
+
+DEPLOY THE UPDATED PORTAL FILES
+-------------------------------
+1. Download and extract this upgrade ZIP on your computer.
+2. Open the extracted CBT_Complete_Integrated folder.
+3. Open your CBT GitHub repository in a browser.
+4. Make sure you are on the branch used by GitHub Pages (often main).
+5. Upload/replace the portal files from inside CBT_Complete_Integrated at the same repository paths. Do not upload the parent folder as an extra nested folder unless your existing Pages setup already uses that structure.
+6. Preserve any repository-specific GitHub Pages workflow/configuration files that are not part of this CBT package.
+7. Commit the changes.
+8. In GitHub, open Settings > Pages and confirm the configured branch and folder (usually main / root, or the existing configured folder). Do not change this setting unless you know the current deployment uses a different location.
+9. Wait for the Pages deployment to finish, then open the existing HTTPS portal URL and hard-refresh it.
+
+CAMERA REQUIREMENTS
+-------------------
+- Phone camera file input should work in supported mobile browsers.
+- The in-page computer webcam requires browser camera permission and a secure HTTPS page (GitHub Pages supplies HTTPS).
+- If the browser denies camera permission, use Choose files instead.
+
+POST-DEPLOYMENT TEST
+--------------------
+Use a test student and assigned test teacher, not real student accounts.
+1. Start a theory examination.
+2. Type an answer in at least one question.
+3. Select several page photos. Check that image previews appear and remove one unclear page.
+4. Add a page using the phone camera or webcam where available.
+5. Click Upload selected pages/files and confirm the files appear in the uploaded list.
+6. Submit the examination.
+7. Sign in as the assigned teacher, open the script, view each uploaded page, annotate an image, and save the marked copy.
+8. Upload an externally marked PDF/Word copy if testing those formats.
+9. Save marks and publish the result.
+10. Sign in as the test student and confirm the marked copy is available.
+11. Confirm a different test student cannot access the first student's files.
+
+IMPORTANT
+---------
+A successful GitHub Pages deployment does not prove that Supabase policies and real user uploads work. Complete the authenticated tests above before using the feature in a live examination. Never put a Supabase service-role key in this repository; the browser must use only the existing publishable/anon key.

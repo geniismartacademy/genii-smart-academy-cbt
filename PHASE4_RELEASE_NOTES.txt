@@ -1,0 +1,40 @@
+GENII-SMART ACADEMY — PHASE 4 RELEASE NOTES
+
+Branding
+- Login and all role dashboards are branded Genii-Smart Academy.
+- Uses the existing calm navy/teal visual theme. No background image is included yet; this can be added later.
+
+Question bank
+- Teachers can create Theory, MCQ, and Fill-in-the-Gap questions manually.
+- Each new question has Easy, Medium, or Difficult difficulty.
+- MCQ and gap answer keys are stored separately from the question table so student question reads do not expose the answer key.
+- Gap questions support a main answer plus pipe-separated accepted alternatives.
+- Bulk import supports structured Excel/CSV columns: Question, Type, Difficulty, Options, Correct Answer, Accepted Answers.
+- PDF and DOCX text import supports numbered questions. For MCQ, put choices on separate lines (A. ..., B. ...) and include Answer: B. For gap questions, include Answer: ... and optional Accepted: answer 2 | answer 3. Scanned PDFs are not OCR-supported; old .doc files are not supported.
+- Imports append to the existing bank. Preview, duplicate checks, and removal remain available.
+
+Exams
+- Objective exams combine MCQ and Fill-in-the-Gap in one sitting.
+- Theory exams are created as separate sessions.
+- Teachers select a question-bank pool, student question count, duration, and schedule.
+- Objective exams use 30% Easy / 40% Medium / 30% Difficult, with integer rounding for the chosen total.
+- Students get a randomized selection from the selected pool and a shuffled order. Their saved question_order is used when resuming.
+- Student question number panel allows jumping between questions; answered/unanswered/current states are shown.
+- Answers auto-save while the student works; the timer uses the saved deadline and the exam auto-submits at expiry.
+- Objective questions are auto-marked by a database trigger. Teacher can review/adjust objective marks and publish the result. Theory remains manually marked 1–10 per question.
+
+Admin
+- Added read-only school-wide teacher and student progress summaries in the admin dashboard.
+
+IMPORTANT DATABASE ORDER
+1. Phase 1 upgrade must already be applied.
+2. Run the updated JSONB-compatible database/002_cbt_phase3_alignment.sql from this package. It removes old public policies and installs the protected submission workflow while supporting the current JSONB question_order and randomized question pools.
+3. Run database/003_genii_smart_academy_phase4.sql once.
+4. Do not rerun Phase 1 or Phase 3 SQL unnecessarily. Do not delete existing submissions or questions.
+
+NOTES
+- This package has passed static JavaScript syntax checks and ZIP integrity checks only. It has NOT been connected to your live Supabase project or tested end-to-end in a browser.
+- Keep the existing Supabase URL and publishable key in supabase.js. Never place the service-role key in browser files.
+- External PDF.js, Mammoth, and XLSX CDN scripts still require internet access for document import.
+
+EXAM SECURITY: Added append-only exam activity logging for tab/window focus changes, full-screen exits, right-click, clipboard and selected shortcut attempts. Teachers/admins can review events. Events are not automatic proof of misconduct. Apply database/004_exam_security_monitoring.sql after 002 and 003.

@@ -1,0 +1,22 @@
+INTERFACE REVIEW — CBT PORTAL
+=============================
+
+The previous interface was functional-looking but visually basic: a flat page
+background, simple rectangular cards, limited spacing hierarchy, and minimal
+mobile-specific styling.
+
+This revision applies a consistent visual system across all four pages:
+- Deep navy school-portal header with a subtle brand motif.
+- Soft blue/teal ambient page background.
+- Rounded white cards, light borders and restrained shadows.
+- Clear heading hierarchy and colored section accents.
+- Consistent form controls, focus rings, button states and status pills.
+- Responsive single-column layouts on narrow screens.
+- Horizontal table overflow on small devices.
+- Reduced-motion support and stronger keyboard focus visibility.
+- No external image or font dependency; styling remains self-contained.
+
+This is a visual polish pass, not a live usability certification. The pages
+still need browser testing at desktop and mobile widths, plus end-to-end testing
+against the live Supabase project. Some data-heavy screens may benefit from
+further refinement after real school data is loaded.

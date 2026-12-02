@@ -1,0 +1,50 @@
+PHASE 4 TEST CHECKLIST — TEST WITH A NEW TEST ACCOUNT / TEST EXAM
+
+Database
+[ ] Confirm Phase 1 and Phase 3 SQL were already run.
+[ ] Run 003_genii_smart_academy_phase4.sql once in Supabase SQL Editor.
+[ ] Confirm questions have question_type, difficulty, options, and subject_id columns.
+[ ] Confirm exams have exam_type, easy_count, medium_count, difficult_count, randomize_per_student.
+[ ] Confirm question_answer_keys table exists and RLS is enabled.
+
+Branding and dashboards
+[ ] Login page says Genii-Smart Academy.
+[ ] Admin, Teacher and Student dashboards show Genii-Smart Academy.
+[ ] Admin monitoring lists teachers and students without signing in as them.
+
+Question bank
+[ ] Add one Theory question (1–10 manual marking).
+[ ] Add one MCQ with four options and correct option label (e.g. B).
+[ ] Add one Fill-in-the-Gap question with a main answer and alternate answer.
+[ ] Import a structured Excel/CSV file and verify types, difficulty, options and answer keys.
+[ ] Import a numbered DOCX/PDF using the documented Answer:/Accepted: format.
+[ ] Confirm old questions remain after new imports.
+
+Objective exam
+[ ] Create an Objective exam with both MCQ and gap items in its selected pool.
+[ ] Set a test count (e.g. 10 gives 3 easy, 4 medium, 3 difficult) and a short duration.
+[ ] Confirm a student sees the combined objective exam.
+[ ] Confirm question number panel navigation and answered status.
+[ ] Refresh mid-exam; confirm the same selected questions and order resume.
+[ ] Confirm answers auto-save and time expiry submits.
+[ ] Confirm auto-marked score is correct, then teacher reviews/adjusts and publishes.
+[ ] Confirm student sees result only after teacher publishes it.
+
+Theory exam
+[ ] Create a separate Theory exam.
+[ ] Confirm it is a separate session from Objective.
+[ ] Student submits; teacher marks each question 1–10 and provides feedback.
+[ ] Teacher publishes result; student can view it.
+
+IMPORTANT: Do not use the previously submitted Week 1 TEST attempt as a destructive test. Preserve existing records.
+
+SECURITY TESTS
+[ ] Run database/004_exam_security_monitoring.sql after 002 and 003.
+[ ] Start an exam and verify full-screen request.
+[ ] Switch tabs and verify a tab_hidden/window_blur event appears.
+[ ] Exit full-screen and verify an event appears.
+[ ] Try copy/paste/right-click and verify the action is blocked in the exam page and logged.
+[ ] Verify the teacher can see events only for their assigned exams.
+[ ] Verify admin can see school-wide events.
+[ ] Verify students cannot read another student’s events or edit/delete the audit log.
+[ ] Confirm that innocent focus loss is reviewed in context and does not automatically penalize the student.

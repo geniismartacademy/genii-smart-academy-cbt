@@ -1,0 +1,37 @@
+GENII SMART ACADEMY CBT — DASHBOARD NAVIGATION & ADMIN UX UPDATE
+
+Changes in this package:
+1. Added sticky, horizontally scrollable navigation links to Admin, Teacher and Student dashboards.
+2. Added Admin account-role filter: All accounts, Students only, Teachers only.
+3. Updated account management action buttons with distinct colours:
+   - Edit: blue
+   - Disable/reactivate: amber
+   - Reset password: purple
+   - Delete: red
+4. Removed Easy/Medium/Difficult labels from the student examination question display. Question difficulty remains available internally for the existing randomised difficulty selection logic; it is not printed in the student interface.
+5. Added responsive navigation, account filter, action-button wrapping and horizontal table handling for narrow screens.
+6. Added section anchors and scroll offsets so navigation does not cover section headings.
+
+Files changed:
+- admin_dashboard.html
+- teacher_dashboard.html
+- student_dashboard.html
+- styles.css
+
+No database schema or SQL migration is required for these interface changes.
+
+Validation performed:
+- JavaScript syntax check passed for all three dashboard pages using Node.js.
+- Navigation target checks passed for all three dashboard pages.
+- Confirmed the student question display no longer renders the difficulty label.
+
+Important deployment note:
+This is a front-end package review. Live Supabase authentication, RLS, Edge Function behaviour, and real-device/browser testing still need to be verified in the deployed environment.
+
+MIGRATION 010 — SECURE QUESTION DELIVERY
+- Moved student question selection and attempt creation into a Supabase SECURITY DEFINER RPC.
+- Difficulty is used by the database for objective question selection and is not returned to students.
+- Removed student direct SELECT access to the questions table.
+- Added owner-checked question retrieval for active attempts and published script review.
+- Blocked direct student-side submission inserts so clients cannot choose their own question IDs.
+- Preserved existing records and all teacher/admin question-bank access.

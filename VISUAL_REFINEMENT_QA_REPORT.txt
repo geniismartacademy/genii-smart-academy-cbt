@@ -1,0 +1,31 @@
+GENII-SMART ACADEMY CBT
+VISUAL REFINEMENT AND STATIC QUALITY REVIEW
+Date: 2 December 2026
+
+WHAT WAS UPDATED
+- Rebuilt the Admin, Teacher and Student dashboard navigation as a consistent left-side sidebar.
+- Added a branded Genii Smart Academy CBT identity block to each sidebar.
+- Added active-section highlighting, improved spacing, clearer navigation states and a matching navy/teal visual theme.
+- Added a mobile slide-out sidebar with a menu toggle, backdrop dismissal, Escape-key close and automatic close after selecting a section.
+- Refined dashboard headers, cards, form controls, buttons, tables, question panels, notices, result dialogs and responsive spacing.
+- Kept the existing motivational login page and improved the shared styling of the password page.
+- Preserved existing dashboard section IDs and navigation targets.
+
+STATIC CHECKS COMPLETED
+- All 11 inline JavaScript blocks across the main pages and auxiliary HTML pages passed Node.js syntax checks.
+- All 5 main HTML pages and 3 auxiliary HTML pages parsed successfully.
+- No duplicate HTML IDs were found on the checked pages.
+- All checked local CSS, image, script and page references resolved.
+- styles.css parsed with 223 top-level rules and zero CSS parse errors.
+- Feature-presence review passed for: multi-subject assignments; question-bank management; student answer saving/submission reliability; objective answer review; admin reports/CSV export; theory script uploads and camera capture; teacher script annotation/marked-copy upload and result publication.
+- Database migrations 014 and 015 remain included in the package. No new SQL migration was added.
+- The original Admin report-printing implementation was preserved and its containing JavaScript block passed syntax checking.
+
+DATABASE / SECURITY STATUS
+- The user previously confirmed SQL 014 and SQL 015 executed successfully.
+- The user previously confirmed the submission-scripts storage bucket is private.
+- This package does not change database tables, policies, bucket settings, credentials or Supabase project configuration.
+- Do not rerun already-applied migrations 014 or 015.
+
+IMPORTANT TEST LIMITATION
+These are source, markup, stylesheet and archive checks. They are not a live browser test and do not prove live Supabase authentication, RLS, uploads, webcam permissions, marking, result publication or cross-student isolation. Before production use, test with separate Admin, Teacher and Student accounts in the school's own Supabase project, using the included THEORY_SCRIPT_UPLOAD_TEST_CHECKLIST.txt and existing test checklists.

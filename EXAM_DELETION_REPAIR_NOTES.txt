@@ -1,0 +1,16 @@
+GENII-SMART ACADEMY CBT — EXAM DELETION REPAIR
+
+Root cause
+The original database RLS policy allowed exam deletion only for admins. The teacher dashboard displayed a Delete action, but Supabase silently filtered teacher DELETE requests because teachers had no matching DELETE policy. This made the button appear ineffective.
+
+Repair
+1. Added database/008_teacher_delete_unattempted_exams.sql.
+2. Teachers may delete only exams they created and only where they are assigned to that subject/class.
+3. The existing database trigger still blocks deletion whenever any submission exists, including an in-progress attempt. Admin deletion policy is untouched.
+4. The teacher dashboard now verifies that a row was actually deleted and displays clear success/error messages.
+
+Installation
+For the live database, run database/008_teacher_delete_unattempted_exams.sql once in Supabase SQL Editor. Then replace the website files with this updated package (or at minimum replace teacher_dashboard.html). No existing exams, submissions, marks, or student records are deleted by this migration.
+
+Validation
+The migration is additive and preserves the existing attempt-protection trigger. Test with a newly created exam that has no student attempt, then test an exam with a student attempt and confirm the latter is blocked.

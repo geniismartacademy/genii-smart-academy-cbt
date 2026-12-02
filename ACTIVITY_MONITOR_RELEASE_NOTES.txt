@@ -1,0 +1,34 @@
+GENII-SMART ACADEMY — SCHOOL ACTIVITY MONITORING ADD-ON
+
+This add-on extends the supplied working portal. It retains the existing dashboards and exam security panel.
+
+ADMIN DASHBOARD
+- New School-wide activity history section.
+- Search by person/activity.
+- Filter by role, activity type and date.
+- Displays the latest 500 audit records.
+- Admin-only read access; users cannot edit or delete audit entries.
+
+ACTIVITIES CAPTURED
+- Sign in and sign out.
+- Teacher/student account creation, update, disable/reactivate and deletion.
+- Exam creation, update and deletion.
+- Question-bank additions, updates and deletions.
+- Student exam starts and submissions.
+- Teacher marking and result review/release.
+- Subject assignments and school class/subject setup.
+- Existing exam focus/full-screen/security events remain in their separate panel.
+
+INSTALLATION
+1. Back up the current website folder.
+2. In Supabase SQL Editor, run ONLY database/005_school_activity_monitoring.sql.
+   The supplied portal's Phase 1, 002, 003 and 004 migrations are assumed to have been applied already.
+   Do not rerun Phase 1, 002, 003 or 004.
+3. Deploy the included admin-create-user Edge Function update.
+4. Replace the hosted website files with the matching files in this package.
+5. Sign in as admin and refresh the Admin Dashboard.
+
+NOTES
+- Routine answer auto-saves are not logged to prevent a flood of repetitive events.
+- Activity history is read-only and is not proof of misconduct.
+- This archive has passed static JavaScript syntax and ZIP integrity checks only. It has not been tested against your live Supabase project.

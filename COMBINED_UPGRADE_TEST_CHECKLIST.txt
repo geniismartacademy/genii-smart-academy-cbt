@@ -1,0 +1,55 @@
+POST-INSTALLATION TEST CHECKLIST (use test accounts first)
+
+1. Admin login
+   - Sign in as admin.
+   - Open Manage teacher and student accounts.
+   - Edit a test user's name and login ID.
+   - Disable the test account; confirm it cannot sign in.
+   - Reactivate it.
+   - Reset its password; sign in with the temporary password and confirm it is redirected to Change password.
+   - Change password; confirm dashboard access returns.
+
+2. Student provisional result
+   - Use a test objective exam and a test student.
+   - Submit answers.
+   - Confirm the student sees Provisional Result with score and percentage immediately.
+   - Confirm the result is not labelled Final and result_published remains false.
+   - Have the teacher review marks and save.
+   - Confirm the student then sees Final Result and can view the marked script.
+
+3. Theory result
+   - Submit a theory exam.
+   - Confirm no automatic objective score is shown as a final result.
+   - Teacher marks and releases the result.
+   - Confirm the student sees the final result.
+
+4. Teacher exam controls
+   - Edit an exam with no attempts.
+   - Disable and reactivate it.
+   - Start a test attempt, then confirm settings cannot be edited and the exam cannot be deleted.
+   - Confirm disabling does not delete the attempt.
+
+5. Audit
+   - Confirm admin activity monitor records login, account changes, exam changes, submissions and result actions.
+   - Confirm mark_change_audit records teacher, time and old/new mark values.
+
+Do not use a real student's account for destructive tests.
+
+
+PASSWORD MANAGEMENT REGRESSION TESTS
+[ ] Existing teacher signs in with the existing password and lands on teacher dashboard.
+[ ] Existing student signs in with the existing password and lands on student dashboard.
+[ ] Newly created teacher/student can sign in without a forced password-change screen.
+[ ] Teacher can optionally change password using current-password verification.
+[ ] Student can optionally change password using current-password verification.
+[ ] Incorrect current password is rejected with a clear message.
+[ ] Admin can reset a teacher password and the teacher can immediately sign in with it.
+[ ] Admin can reset a student password and the student can immediately sign in with it.
+[ ] Reset passwords do not trigger a compulsory password-change redirect.
+[ ] Admin login and Admin dashboard remain functional.
+[ ] Existing exam attempts, submissions, marks and student records remain present.
+
+- [ ] Teacher can delete an exam they created when no student has started/attempted it.
+- [ ] Teacher cannot delete an exam after any student attempt; existing attempt and marks remain intact.
+- [ ] Teacher cannot delete another teacher's exam.
+- [ ] Admin delete permissions remain unchanged.

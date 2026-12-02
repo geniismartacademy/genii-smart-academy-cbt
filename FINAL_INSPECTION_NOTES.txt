@@ -1,0 +1,30 @@
+GENII SMART ACADEMY CBT — FINAL STATIC INSPECTION
+=================================================
+
+Package inspected: Multi-Subject Assignment Update (single-school build)
+
+Checks completed:
+- ZIP archive integrity: passed.
+- JavaScript syntax checks across the main HTML pages and shared/browser scripts: passed.
+- Multi-subject assignment UI and bulk upsert: inspected; it uses the existing teacher_subjects and student_subjects tables and does not require a new SQL migration.
+- Student question delivery RPC: inspected; its return columns are question id, text, type and options, not answer keys or difficulty.
+- Submission RPC: inspected; it authenticates the student, checks attempt ownership and is idempotent for already-submitted attempts.
+- Edge Function source: inspected; deployment and configured secrets still require verification in the Supabase project.
+
+Reliability correction in this inspection build:
+- Student answer autosave now tracks answer revisions and serializes server writes.
+- If answers change while a save is in flight, the save loop sends the newer revision before it finishes.
+- Manual Save and on-time Submit use the same flush routine.
+- Cached answers are queued for synchronization when connectivity returns.
+- Duplicate submit clicks are guarded in the student page.
+
+Important limitations:
+- These are static/source-level checks, not a live browser or Supabase integration test.
+- The application must still be rehearsed using separate Admin, Teacher and Student accounts.
+- Before a real examination, verify role access, Edge Function deployment, RLS, objective marking, theory marking, result publication, reports, CSV/PDF export, term/session tools, promotion, bulk registration and multi-subject assignments.
+- Test offline recovery on the same device/browser that began the attempt.
+- Confirm a current database backup and retain the previous deployed website files for rollback.
+
+SQL:
+- The multi-subject assignment change itself requires no new SQL.
+- The project package includes migrations 010 and 011 for reference; do not rerun migrations already successfully applied. The user previously confirmed migration 011 succeeded.

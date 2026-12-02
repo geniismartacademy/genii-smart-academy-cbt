@@ -1,0 +1,50 @@
+GENII-SMART ACADEMY CBT — PHASE 1 COMPLETION + PHASES 2–4 UPDATE
+================================================================
+Scope: one school only. No multi-school tenancy, subscriptions, or SaaS billing.
+
+WHAT IS INCLUDED
+----------------
+PHASE 1 — SECURITY AND RELIABILITY
+- Builds on Migration 010, which moves student question selection to PostgreSQL and returns question text/options without difficulty or answer keys.
+- Adds Migration 011 with submit_student_exam(bigint), an authenticated, row-locked and idempotent submission endpoint. Repeated submit requests return the existing submitted state.
+- Student answer drafts are cached on the active browser device and synchronised when the connection returns.
+- The student screen reports offline/online save state and preserves cached attempt details for same-device recovery.
+- The database deadline remains authoritative. A browser clock or local cache cannot extend the server deadline or force unsaved late answers into the attempt.
+
+PHASE 2 — DASHBOARD AND WORKFLOW
+- Retains separate Admin, Teacher and Student dashboards with section navigation.
+- Retains Admin account filters (All / Students / Teachers) and distinct Edit, Disable/Reactivate, Reset Password and Delete button colours.
+- Retains responsive mobile layouts and the student-facing removal of difficulty labels.
+- Teacher dashboard can associate a newly created examination with an academic term.
+
+PHASE 3 — ACADEMIC REPORTING
+- Admin report view lists published and graded results.
+- Filters by class, examination and academic term.
+- Calculates positions separately within each examination, with tied students sharing the same rank.
+- Exports filtered results to CSV and provides printable report-card pages.
+- Only published and graded results are included in ranking/export output.
+
+PHASE 4 — SCHOOL MANAGEMENT
+- Admin can create academic sessions and terms, and change the current session/term.
+- Exams can optionally be linked to an academic term. Existing exams remain valid and unassigned until edited/replaced.
+- Admin can promote all active students from one class to another in a single database transaction.
+- Promotion history is recorded. Existing exam submissions/results and old class enrolment rows are retained; subject enrolments are copied to the new class.
+- Admin can bulk-create teacher/student accounts from CSV through the existing admin-create-user Edge Function.
+
+IMPORTANT LIMITATIONS / OPERATIONAL NOTES
+----------------------------------------
+- Offline answer caching is a recovery aid for a live examination in the same browser/device. Final submission requires internet connectivity and server confirmation. Do not promise fully offline sign-in or offline exam start after a browser/device restart.
+- If the browser/device is cleared or replaced before cached answers synchronise, unsynchronised local answers may be lost. Keep the exam device open and reconnect promptly.
+- Bulk registration creates accounts only. It does not assign subjects; use Admin > Assignments after importing.
+- CSV columns: full_name, login_id, password, role, class_name. Student class_name must exactly match an existing class (case-insensitive). Teacher class_name may be blank.
+- Report-card printing uses browser print; choose Save as PDF in the print dialog if a PDF is needed.
+- Academic term is optional for older exams and for teachers who do not select one.
+- Browser focus/full-screen events are monitoring signals, not proof of misconduct.
+
+VALIDATION STATUS
+-----------------
+- Inline JavaScript syntax checks passed for the HTML pages.
+- ZIP archive integrity check is required after packaging.
+- SQL was not executed against the school's live Supabase project from this development environment.
+- The school administrator confirmed Migration 010 ran successfully. Migration 011 must now be backed up, reviewed, and run once.
+- Complete the supplied test checklist using test accounts and a test exam before live school use.

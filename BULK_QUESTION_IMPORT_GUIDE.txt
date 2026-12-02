@@ -1,0 +1,20 @@
+BULK QUESTION IMPORT — GENII-SMART ACADEMY
+
+Excel / CSV column headings:
+Question | Type | Difficulty | Options | Correct Answer | Accepted Answers
+
+Type values: theory, mcq, fill_gap
+Difficulty values: easy, medium, difficult (hard is also accepted as difficult)
+Options: pipe-separated (A. Choice one | B. Choice two | C. Choice three | D. Choice four)
+Correct Answer: MCQ option label (e.g. B) or the main gap answer.
+Accepted Answers: optional pipe-separated alternative gap answers.
+
+For DOCX / text-based PDF:
+- Number each question (1. or Q1.).
+- MCQ choices: one per line, e.g. A. ... / B. ... / C. ... / D. ...
+- Correct answer line: Answer: B
+- Fill-gap answer line: Answer: accepted text
+- Optional alternatives: Accepted: other answer | another answer
+- Optional difficulty line: Difficulty: easy, medium, or difficult
+
+The importer reads files in the browser; the source file itself is not uploaded. It appends to the existing question bank and offers preview/duplicate skipping. Scanned PDFs need OCR and are not supported. Old .doc files are not supported; save as .docx first.

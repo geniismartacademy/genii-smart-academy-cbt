@@ -1,0 +1,67 @@
+CBT COMPLETE INTEGRATED BUILD — PHASE 2 + PHASE 3
+==================================================
+
+This folder combines the Phase 2 login/admin foundation with the Phase 3 exam workflow.
+
+PHASE 2 ZIP REVIEW
+------------------
+The uploaded Phase 2 package was inspected. Its login uses:
+  <lowercase-login-id>@cbt-login.example.com
+The Phase 3 portal and its admin-create-user Edge Function use the same alias,
+so existing Phase 2 account naming is consistent.
+
+The Phase 2 starter Teacher and Student dashboards were placeholders. The
+Teacher and Student dashboards in this integrated package replace those
+placeholders with the exam creation, exam taking, marking, and results workflows.
+
+AUTHORITATIVE FILES IN THIS PACKAGE
+-----------------------------------
+- index.html
+- admin_dashboard.html
+- teacher_dashboard.html
+- student_dashboard.html
+- shared.js
+- styles.css
+- supabase.js
+- supabase/functions/admin-create-user/index.ts
+- database/002_cbt_phase3_alignment.sql
+
+DATABASE ORDER
+--------------
+1. Phase 1 migration (001_cbt_multi_role_upgrade.sql) must already have run.
+2. Back up the Supabase project.
+3. Review and then run database/002_cbt_phase3_alignment.sql once.
+4. Do NOT run 002_cbt_complete_portal.sql from the earlier, non-aligned package.
+5. Do NOT run Phase 1 again.
+
+The Phase 3 alignment migration removes legacy broad policies on questions and
+submissions and adds authenticated access policies for the new portal. This is
+a security-sensitive change. Test with separate Admin, Teacher, and Student
+accounts before using real examinations.
+
+SUPABASE AUTH / LOGIN
+---------------------
+The bootstrap Admin Auth email must be:
+  admin001@cbt-login.example.com
+The matching profiles row must use login_id = 'admin001' and role = 'admin'.
+
+The Edge Function creates teacher/student Auth users with the same alias rule.
+Store SUPABASE_SERVICE_ROLE_KEY only in Supabase Edge Function secrets.
+Never place it in supabase.js or any browser file.
+
+DEPLOYMENT
+----------
+Deploy the function named admin-create-user and set:
+- SUPABASE_URL
+- SUPABASE_ANON_KEY
+- SUPABASE_SERVICE_ROLE_KEY
+
+Host all top-level HTML, JS, and CSS files together in one web directory.
+Open index.html over localhost or HTTPS; do not use file://.
+
+VALIDATION STATUS
+-----------------
+The package contents were checked for structural consistency against the
+uploaded Phase 1 SQL and Phase 2 ZIP. This does not mean the SQL has been run
+against the live Supabase project or that the live Auth/RLS behavior has been
+verified. Complete the included test checklist before real school use.

@@ -1,0 +1,22 @@
+THEORY SCRIPT UPLOAD — ACCEPTANCE CHECKLIST
+
+[ ] Existing login, dashboards, question banks and objective exams still work.
+[ ] Existing typed theory answer fields still save and submit.
+[ ] Theory upload panel appears only during theory examinations.
+[ ] Multiple image files can be selected together and previewed before upload.
+[ ] Student can remove an unclear selected page before upload.
+[ ] A student can add further photos using the phone camera input, computer webcam button, or another file selection; camera captures appear in the preview list.
+[ ] If the exam timer expires with selected files waiting, the app attempts to upload them before submitting; failed uploads display a retry message.
+[ ] PDF, DOC and DOCX files upload successfully.
+[ ] Each file has a 15 MB limit and unsupported types are rejected.
+[ ] Submit is prevented while a script upload is in progress.
+[ ] Teacher can see typed answers and every uploaded file for an assigned exam.
+[ ] Teacher can annotate an image with mouse/touch and save a separate marked PNG.
+[ ] Teacher can upload a marked PDF/Word file after marking externally.
+[ ] Original student files remain unchanged.
+[ ] Teacher can save marks and publish the result using the existing marking flow.
+[ ] Student can retrieve marked copies from View marked script after publication.
+[ ] A different student cannot read or download another student's scripts.
+[ ] Existing objective results, theory marks, answer review and result publishing remain intact.
+
+Live database, authenticated upload, and cross-student isolation tests must be completed in the school's Supabase project before production use.

@@ -1,0 +1,36 @@
+GENII SMART ACADEMY CBT — MULTI-SUBJECT ASSIGNMENT UPDATE
+=========================================================
+
+WHAT CHANGED
+------------
+The Admin > Assignments section now supports selecting multiple subjects for one teacher or student and saving them together.
+
+HOW TO USE
+----------
+1. Sign in as Admin and open Assignments.
+2. Select the teacher or student account.
+3. Select the class for this assignment batch.
+4. Tick all subjects the person should teach or study.
+5. Use Select all or Clear selection if useful.
+6. Click Save selected subjects.
+
+IMPORTANT BEHAVIOUR
+-------------------
+- Students are automatically restricted to the class attached to their student account. The class selector is locked for students.
+- For teachers, select the class where the selected subjects will be taught. If the teacher teaches the same subjects in another class, repeat the assignment for that class.
+- Existing assignment records are preserved. The update uses the existing teacher_subjects and student_subjects tables and their unique constraints.
+- This is a website-only change. No new SQL migration is required because the current database schema already supports multiple subject-assignment rows per person.
+- Existing subject assignments are not deleted when new subjects are assigned.
+
+DEPLOYMENT
+----------
+Replace the existing admin_dashboard.html and styles.css with the versions in this package. Other application files and Supabase migrations do not need to be changed for this feature.
+
+TESTING
+-------
+1. Assign at least three subjects to a test teacher in one save.
+2. Sign in as that teacher and confirm all three subject/class combinations appear in the teacher dashboard.
+3. Assign at least three subjects to a test student in one save.
+4. Sign in as that student and confirm the assigned subjects are available as expected.
+5. Try changing the student's class in the assignment form; the class should remain fixed to the student's registered class.
+6. Assign the same subjects again; no duplicate assignment rows should be created.
