@@ -1,0 +1,47 @@
+GENII SMART ACADEMY CBT — ADMIN UPDATE VERIFICATION
+Use disposable test accounts before changing live accounts.
+
+A. Deployment
+[ ] admin-create-user appears in Supabase Edge Functions after deployment.
+[ ] admin-manage-user appears in Supabase Edge Functions after deployment.
+[ ] Netlify site has the updated admin_dashboard.html.
+[ ] Browser is signed out and signed back in after deployment.
+
+B. Admin accounts
+[ ] Admin can create a second Administrator account.
+[ ] Second Administrator can sign in and open Admin Dashboard.
+[ ] Admin cannot delete/disable/demote the only active Administrator.
+[ ] Admin cannot manage their own account through this screen.
+
+C. Accounts
+[ ] Edit account details.
+[ ] Change Teacher to Student.
+[ ] Change Student to Teacher.
+[ ] Change Student class.
+[ ] Existing subject enrolments copied to the new class on class change.
+[ ] Disable and reactivate.
+[ ] Reset password.
+[ ] Delete a test account with no linked examination records.
+[ ] Delete is refused when submissions or teacher-created exams exist.
+
+D. Classes and subjects
+[ ] Correct class name spelling.
+[ ] Archive a class only after active students have been moved.
+[ ] Correct subject name spelling.
+[ ] Archive a subject without losing historical exam/question/result records.
+
+E. Subject assignments
+[ ] Existing selected subjects load when an account is selected.
+[ ] Add a subject after initial assignment.
+[ ] Remove an unchecked subject for the selected class.
+[ ] Assignments for other classes remain untouched.
+
+F. Regression
+[ ] Student login and dashboard.
+[ ] Teacher login and dashboard.
+[ ] Admin login and dashboard.
+[ ] Exam creation and publishing.
+[ ] Student exam attempt and submission.
+[ ] Marking, result review and report exports.
+[ ] Question bank operations.
+[ ] Theory script upload/marking workflow.
