@@ -1,0 +1,46 @@
+GENII-SMART ACADEMY CBT — OVERALL STATIC QA REVIEW
+================================================
+
+SOURCE
+------
+Reviewed the latest uploaded project archive and the subject-only dashboard update.
+
+CHECKS COMPLETED
+----------------
+- JavaScript syntax validation passed for inline scripts in index.html, admin_dashboard.html, teacher_dashboard.html, student_dashboard.html and change_password.html.
+- HTML checks found no duplicate element IDs, broken in-page anchor targets, or labels pointing to missing controls in those pages.
+- Subject assignment UI uses subject_id only; it no longer requests or writes a class for teacher/student subject assignments.
+- Teacher exam creation sends class_id: null and uses the selected subject_id.
+- Student dashboard relies on the database exam visibility policy and no longer filters or displays exams by class.
+- Teacher question bank and exam listing are subject-based.
+- Admin report class filter/display uses the student's registered profile class, not the exam class.
+- Existing student registration and account-edit workflows retain the student's registered class.
+- Existing promotion UI explains that subject assignments remain unchanged.
+- Supabase browser configuration file was retained unchanged.
+- ZIP archive integrity was checked after packaging.
+
+NOT VERIFIED IN THIS ENVIRONMENT
+--------------------------------
+- No live browser session was available to sign in as Admin, Teacher or Student.
+- No live Supabase API calls were made; therefore RLS behavior, Edge Function deployment, storage, and actual exam attempts were not end-to-end tested here.
+- The admin-manage-user Edge Function is deployed separately and is not bundled in this website ZIP. Its subject-only assignment action must remain deployed.
+- Existing database migrations and the latest subject-only migration were not re-executed by this review. The administrator previously reported the subject-only migration succeeded.
+
+REQUIRED LIVE ACCEPTANCE TESTS
+------------------------------
+1. Admin assigns one subject to a teacher and to a student without choosing a class in the assignment screen.
+2. Confirm the teacher assignment is saved in teacher_subjects and the student assignment in student_subjects.
+3. Assign Primary 1–2 Mathematics to a student whose registered class is SS3.
+4. Teacher adds questions and publishes an exam for Primary 1–2 Mathematics.
+5. Confirm the new exam has class_id IS NULL.
+6. Confirm the SS3 student sees and starts that exam.
+7. Confirm a student not assigned Primary 1–2 Mathematics cannot see or start it.
+8. Submit an attempt, confirm it is saved, auto-marking works for objective questions, and the result workflow remains intact.
+9. Confirm teacher can see/mark scripts for students assigned to the same subject even if their registered classes differ.
+10. Promote a test student and confirm profile.class_id changes while their subject assignments remain unchanged.
+11. Confirm admin reports filter by each student's registered class.
+12. Recheck password change/reset, account disable/reactivate, question management, exam edit/delete protections, and mobile layouts.
+
+DEPLOYMENT SAFETY
+-----------------
+Back up the current website files before deployment. Keep supabase.js configured for the intended Supabase project. Never put a service-role key in browser files.

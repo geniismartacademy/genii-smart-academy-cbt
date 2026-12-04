@@ -1,0 +1,46 @@
+GENII SMART ACADEMY CBT — SUBJECT-ONLY ASSIGNMENT WEBSITE UPDATE
+================================================================
+
+DATABASE STATUS
+---------------
+The administrator has confirmed that the subject-only Supabase migration completed successfully before this website update.
+
+WEBSITE CHANGES
+---------------
+1. Admin subject assignment no longer asks for a class. Subjects are assigned directly to a teacher or student.
+2. Teacher dashboard loads assigned subjects without class joins or class labels.
+3. Teacher question bank and bulk-import selectors use the assigned subject name.
+4. Teacher exam creation saves class_id as NULL and uses the selected subject_id.
+5. Teacher examination list no longer requires an exam class.
+6. Student subject list displays assigned subjects without class restrictions.
+7. Student exam list relies on the subject-only exam SELECT policy and no longer displays an exam class.
+8. Admin report class filtering and displayed class use the student's registered class, not the exam class.
+9. Student account registration and account editing continue to preserve the student's registered class.
+10. Promotion continues to update the student's registered class; it does not change subject assignments.
+
+DEPLOYMENT
+----------
+1. Keep a backup of the currently deployed website folder.
+2. Extract this ZIP.
+3. Upload/replace the website files with the files in this package.
+4. Keep the existing supabase.js configuration for the correct Supabase project.
+5. Do not place a service-role key in browser files.
+6. Hard-refresh the website after deployment.
+
+IMPORTANT
+---------
+The website files have passed JavaScript syntax checks and the ZIP integrity check. This does not constitute a live browser test against the school's Supabase project. Complete the test checklist below using test accounts before normal use.
+
+TEST CHECKLIST
+--------------
+1. Admin assigns one subject to a teacher without selecting a class.
+2. Admin assigns that same subject to a student whose registered class is different from the subject's level.
+3. Teacher sees the assigned subject by its subject name only.
+4. Teacher adds questions to that subject's question bank.
+5. Teacher creates and publishes an exam for that subject.
+6. Confirm the new exam has a NULL class_id in Supabase.
+7. Student sees the published exam even when the student's registered class differs.
+8. Student starts, submits and views the result for the exam.
+9. Confirm an unassigned student cannot see or start that exam.
+10. Promote a test student and confirm their subject assignments remain unchanged.
+11. Confirm Admin reports can filter by the student's registered class.
