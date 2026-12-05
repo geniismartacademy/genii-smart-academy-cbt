@@ -103,7 +103,16 @@ function parseNumberedQuestions(text){
 }
 function parseStructuredDocument(text){
   return parseNumberedQuestions(text).map(chunk=>{
-    const lines=chunk.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),options=[],prompt=[],accepted=[];let correct='',difficulty='medium';
+    // Word documents often store A–D choices in one paragraph. Mammoth may
+    // return those choices on one line, so split recognised option markers
+    // before parsing instead of assuming every choice is already a paragraph.
+    const optionMarkers=[...chunk.matchAll(/(?:^|\s)([A-D])\s*[.)-]\s+/g)];
+    const labels=optionMarkers.map(m=>m[1].toUpperCase());
+    const hasOrderedOptions=labels.some((v,i)=>v==='A'&&labels.slice(i+1).includes('B'));
+    const normalizedChunk=hasOrderedOptions
+      ? chunk.replace(/\s+([A-D])\s*[.)-]\s+/g,'\n$1. ')
+      : chunk;
+    const lines=normalizedChunk.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),options=[],prompt=[],accepted=[];let correct='',difficulty='medium';
     for(const line of lines){
       const opt=line.match(/^([A-D])\s*[.)-]\s*(.+)$/i);
       if(opt){options.push(`${opt[1].toUpperCase()}. ${opt[2].trim()}`);continue;}
