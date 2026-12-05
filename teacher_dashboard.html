@@ -189,29 +189,62 @@ $('parseBulkBtn').onclick=async()=>{
   }catch(e){bulkQuestions=[];renderBulkPreview();bulkStatus(e.message||String(e),true);}
 };
 $('clearBulkBtn').onclick=()=>{bulkQuestions=[];$('bulkFile').value='';renderBulkPreview();bulkStatus('Preview cleared.');};
-$('importBulkBtn').onclick=async()=>{
+$('importBulkBtn').addEventListener('click',async(event)=>{
+  event.preventDefault();
+  const importButton=$('importBulkBtn');
+  if(importButton.disabled)return;
+  let inserted=0;
   try{
-    const a=assignments[Number($('bulkAssignment').value)||0];
-    if(!a)throw new Error('Select an assigned subject.');
+    const assignmentIndex=Number($('bulkAssignment').value);
+    const a=assignments[Number.isInteger(assignmentIndex)?assignmentIndex:0];
+    if(!a)throw new Error('Select an assigned subject before importing.');
+    if(!Array.isArray(bulkQuestions)||!bulkQuestions.length)throw new Error('There are no questions in the preview. Click “Read file and preview” first.');
     const skip=$('skipDuplicates').checked;
-    const ready=bulkQuestions.filter(q=>q.text.trim()&&(!skip||!q.duplicate));
-    for(const q of ready){if(!['mcq','fill_gap','theory'].includes(q.type))q.type='theory';if(!['easy','medium','difficult'].includes(q.difficulty))q.difficulty='medium';if(q.type==='mcq'&&(q.options.length<2||!q.correct))throw new Error('For imported MCQs, include Options and Correct Answer columns in Excel/CSV.');if(q.type==='fill_gap'&&!q.correct)throw new Error('For imported Fill-in-the-Gap questions, include a Correct Answer column in Excel/CSV.');}
-    if(!ready.length)throw new Error('Every question in this preview is marked as already existing in this subject bank. Untick “Skip questions already in this subject bank” if you want to import these questions again, or choose a file containing different questions.');
-    if(!confirm(`Import ${ready.length} question(s) into ${a.subjects.subject_name}? Existing questions will not be deleted.`))return;
-    $('importBulkBtn').disabled=true;
-    let inserted=0;
-    for(let i=0;i<ready.length;i++){
-      const q=ready[i];const {data:created,error}=await dbClient.from('questions').insert({subject:a.subjects.subject_name,subject_id:a.subject_id,question_text:q.text,question_type:q.type,difficulty:q.difficulty,options:q.options||[],created_by:me.id}).select('id').single();
-      if(error)throw new Error(`${error.message} (${inserted} question(s) were imported before the error; existing questions remain safe.)`);
-      if(q.type!=='theory'){const {error:keyError}=await dbClient.from('question_answer_keys').upsert({question_id:created.id,correct_answer:q.correct,accepted_answers:q.accepted||[],updated_by:me.id});if(keyError)throw new Error(`Question was added but its answer key failed: ${keyError.message}. Please check the question bank before importing again.`);}
-      inserted++;bulkStatus(`Imported ${inserted} of ${ready.length} question(s)…`);
+    const ready=bulkQuestions.filter(q=>String(q.text||'').trim()&&(!skip||!q.duplicate));
+    if(!ready.length)throw new Error('No new questions are available to import. The preview marks all questions as already existing. Untick “Skip questions already in this subject bank” only if you intentionally want duplicates.');
+    for(const q of ready){
+      if(!['mcq','fill_gap','theory'].includes(q.type))q.type='theory';
+      if(!['easy','medium','difficult'].includes(q.difficulty))q.difficulty='medium';
+      if(q.type==='mcq'&&(!Array.isArray(q.options)||q.options.length<2||!q.correct))throw new Error('One or more MCQs are missing options or an answer key. Check the preview and select MCQ as the upload type.');
+      if(q.type==='fill_gap'&&!q.correct)throw new Error('One or more fill-in-the-gap questions are missing a correct answer.');
     }
-    bulkQuestions=[];$('bulkFile').value='';renderBulkPreview();
-    bulkStatus(`Success! ${inserted} question(s) added. Your previous questions were kept.`);
+    importButton.disabled=true;
+    bulkStatus(`Starting import of ${ready.length} question(s) into ${a.subjects.subject_name}…`);
+    for(let i=0;i<ready.length;i++){
+      const q=ready[i];
+      const {data:created,error}=await dbClient.from('questions').insert({
+        subject:a.subjects.subject_name,
+        subject_id:a.subject_id,
+        question_text:q.text,
+        question_type:q.type,
+        difficulty:q.difficulty,
+        options:q.options||[],
+        created_by:me.id
+      }).select('id').single();
+      if(error)throw new Error(`${error.message}. ${inserted} question(s) were added before this error; existing questions were not deleted.`);
+      if(q.type!=='theory'){
+        const {error:keyError}=await dbClient.from('question_answer_keys').upsert({
+          question_id:created.id,
+          correct_answer:q.correct,
+          accepted_answers:q.accepted||[],
+          updated_by:me.id
+        });
+        if(keyError)throw new Error(`Question ${i+1} was added, but saving its answer key failed: ${keyError.message}. ${inserted+1} question(s) may now be present; do not repeat the import until the bank is checked.`);
+      }
+      inserted++;
+      bulkStatus(`Importing into ${a.subjects.subject_name}: ${inserted} of ${ready.length} question(s) added…`);
+    }
+    bulkQuestions=[];
+    $('bulkFile').value='';
+    renderBulkPreview();
+    bulkStatus(`Success! ${inserted} question(s) added to ${a.subjects.subject_name}. Your existing questions were kept.`);
     await loadQuestions();
-  }catch(e){bulkStatus(e.message||String(e),true);}
-  finally{$('importBulkBtn').disabled=false;}
-};
+  }catch(e){
+    bulkStatus(e?.message||String(e),true);
+  }finally{
+    importButton.disabled=false;
+  }
+});
 
 async function loadSecurityActivity(){const ids=myExams.map(e=>e.id);if(!ids.length){$('securityActivity').textContent='No examinations created yet.';return;}const {data,error}=await dbClient.from('exam_security_events').select('id,exam_id,student_id,event_type,details,occurred_at').in('exam_id',ids).order('occurred_at',{ascending:false}).limit(100);if(error){$('securityActivity').textContent='Security activity is unavailable until the security database upgrade is installed.';return;}if(!data?.length){$('securityActivity').textContent='No security events recorded for your examinations.';return;}const names=new Map(myExams.map(e=>[e.id,e.title]));const studentIds=[...new Set(data.map(x=>x.student_id))];const {data:students}=await dbClient.from('profiles').select('id,full_name,login_id').in('id',studentIds);const studentMap=new Map((students||[]).map(x=>[x.id,x.full_name||x.login_id]));$('securityActivity').innerHTML=data.map(x=>`<div class="question"><b>${esc(studentMap.get(x.student_id)||'Student')}</b> — ${esc(names.get(x.exam_id)||'Exam')}<p><span class="pill">${esc(x.event_type.replaceAll('_',' '))}</span> · ${new Date(x.occurred_at).toLocaleString()}</p></div>`).join('');}
 init().catch(e=>alert(e.message));
