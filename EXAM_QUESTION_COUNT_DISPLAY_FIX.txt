@@ -1,0 +1,15 @@
+GENII SMART ACADEMY — EXAM QUESTION COUNT DISPLAY FIX
+
+Change:
+- Teacher Dashboard exam list now retrieves the existing exams.question_limit value.
+- Each exam card displays “N questions per student” beside the subject, duration and exam type.
+- Older exam records with no saved question_limit show “Question count not recorded” rather than a misleading zero.
+
+Important:
+- Exam creation already saves question_limit as the number each student receives.
+- This is a front-end display fix. No database migration is required.
+- It does not change the selected question-bank pool or exam delivery logic.
+
+Deployment:
+- Replace the existing teacher_dashboard.html in the deployed site with this updated file.
+- No SQL script needs to be run for this change.
