@@ -1,0 +1,29 @@
+GENII-SMART ACADEMY CBT — TEACHER PERFORMANCE & STUDENT WEEKLY REPORT CARDS
+
+This update adds two dashboard features using the existing CBT tables. No SQL migration is required.
+
+TEACHER DASHBOARD
+- New navigation section: Exam Performance & Reports.
+- Each teacher-created examination has an Analyse performance action.
+- Shows submitted attempts, average of graded scores, highest and lowest scores, and a 50% performance benchmark (not a school-configured pass mark).
+- Lists each student who submitted the examination and their marking/publication status.
+- Analyses objective questions using the saved question order, student answer logs and existing answer keys.
+- Shows correct, incorrect and blank response counts, option-selection counts and percentages, and the names of students who answered correctly or incorrectly.
+- Ranks question analysis items from lowest success rate upward and provides a general classroom-revision prompt.
+- For manually marked theory questions, shows the number marked and average mark out of 10 where question-level marks exist.
+- Supports printing/saving the analysis as PDF and downloading question analysis as CSV.
+- Analysis is restricted to the teacher's own examinations through the existing created_by exam query and database access rules.
+
+STUDENT DASHBOARD
+- New navigation section: My Report Cards.
+- Displays each student's own weekly report card, grouped Monday–Sunday by submission date.
+- Includes examination, subject, date, score, percentage and publication/marking status.
+- Published results only are disclosed in the report-card score columns; pending results remain labelled.
+- Students can print/save each weekly report card as PDF.
+- The report is generated from the same submissions and publication rules used by the administrator's weekly parent report. Parent contact details are not exposed to students.
+
+IMPORTANT NOTES
+- The current parent WhatsApp workflow is click-to-chat; an administrator/teacher still has to press Send in WhatsApp and attach the PDF manually when required. The student copy is available in My Report Cards based on the same submitted examination records; the system does not claim that a WhatsApp message was delivered.
+- The existing questions table has no topic/category field. Therefore this release analyses individual questions, not aggregated syllabus topics. Reliable topic-level analytics would require adding topic tags to questions (and a small database/UI update).
+- The 50% figure is shown only as a general comparison benchmark because this project version has no configurable pass-mark field.
+- No database migration is included or required for this update.

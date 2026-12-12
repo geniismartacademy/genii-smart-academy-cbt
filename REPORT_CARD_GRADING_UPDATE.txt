@@ -1,0 +1,13 @@
+REPORT CARD GRADING UPDATE
+
+Applied to both the administrator-generated parent weekly report cards and the student's My Weekly Report Cards dashboard.
+
+Grade bands:
+- 75% to 100%: Excellent (green)
+- 60% to 74.99%: Good (green)
+- 50% to 59.99%: Average (amber)
+- 0% to 49.99%: Failed (red)
+
+The score, percentage, and grade are displayed in the corresponding grade colour. Pending or unpublished results do not receive a grade or colour. The weekly published average also displays its grade and matching colour.
+
+No database migration is required. Existing result publication rules and parent-only WhatsApp delivery are unchanged.

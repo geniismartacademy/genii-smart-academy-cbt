@@ -1,0 +1,58 @@
+GENII-SMART ACADEMY CBT — AUTOMATIC INACTIVITY LOGOUT
+====================================================
+
+CHANGE
+------
+All authenticated roles (Administrator, Teacher and Student) are automatically
+signed out after 10 consecutive minutes without meaningful interaction.
+
+ACTIVITY THAT RESETS THE TIMER
+------------------------------
+- Mouse click / pointer press
+- Keyboard activity
+- Touch interaction
+- Scrolling / mouse-wheel interaction
+- Typing or changing a form control
+
+MULTI-TAB BEHAVIOUR
+-------------------
+Activity is shared between open CBT tabs in the same browser profile. Activity
+in one tab therefore keeps the user's other open CBT tabs active. If the user
+is inactive in all tabs for 10 minutes, the local Supabase session is signed out.
+
+USER EXPERIENCE
+---------------
+After automatic sign-out, the user is returned to the login page and sees a
+message explaining that the session ended after 10 minutes of inactivity.
+The user must sign in again.
+
+IMPLEMENTATION / DATABASE
+-------------------------
+- Implemented in shared.js, which is already loaded by the login page, all role
+dashboards, and the change-password page.
+- No database migration or Supabase SQL change is required.
+- No Supabase URL or publishable key change is required.
+- Existing answer caching and exam submission workflows are not intentionally
+changed by this security enhancement.
+
+LIVE ACCEPTANCE TESTS
+---------------------
+1. Sign in as Admin; do not interact for 10 minutes; confirm return to login
+   with the inactivity message.
+2. Repeat for Teacher and Student accounts.
+3. Interact after 9 minutes; confirm the session remains active for another
+   10 minutes from the latest interaction.
+4. Open two tabs for the same account; interact in one tab and confirm the
+   other tab does not expire while the user is active in the first tab.
+5. Leave both tabs inactive for 10 minutes; confirm the session is signed out.
+6. Refresh a dashboard while active; confirm refresh does not itself sign out
+   the user or reset a previously elapsed inactivity period.
+7. During a student exam, allow inactivity to expire and verify the session is
+   signed out; then sign in again and verify saved answers/results remain intact.
+8. Confirm manual Sign out and password-change flows still work.
+
+DEPLOYMENT
+----------
+Back up the currently deployed website files. Replace the website files with
+this package while retaining the existing Supabase project configuration.
+No SQL should be run for this feature.

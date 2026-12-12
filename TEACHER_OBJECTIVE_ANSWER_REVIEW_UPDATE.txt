@@ -1,0 +1,18 @@
+GENII SMART ACADEMY CBT — TEACHER OBJECTIVE ANSWER REVIEW
+
+Update:
+- Teacher script review now loads each submitted question's type and options.
+- It loads the matching objective answer key from question_answer_keys.
+- MCQ review identifies the student's selected option and highlights the correct option.
+- Fill-in-the-Gap review displays the student's response, the correct answer and accepted alternatives, and a normalized correctness check (case and repeated whitespace are ignored).
+- Theory answers remain available for manual marking.
+- Existing marks, feedback, publication workflow, student result view and 10-minute inactivity logout are retained.
+
+No database migration is included or required by this frontend change. The existing question_answer_keys table and teacher read permissions must already be present. If the teacher account receives a permission error when opening a script, review the existing Supabase RLS policy for teacher access to answer keys; do not expose answer keys to students before results are published.
+
+Validation performed:
+- JavaScript syntax validation of the teacher dashboard inline scripts.
+- ZIP archive integrity validation.
+
+Deployment:
+Replace the currently deployed CBT application files with this package after backing up the live version. Test with a teacher account and a submitted objective exam containing both MCQ and Fill-in-the-Gap questions. This package has not been live-tested against the school's Supabase project.

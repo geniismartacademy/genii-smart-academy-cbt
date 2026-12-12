@@ -1,0 +1,20 @@
+GENII-SMART ACADEMY CBT — PRIORITY 1 TO 6 RELEASE NOTES
+
+1. Technical corrections: teacher question analysis uses question_type (MCQ/fill_gap/theory), flags objective questions with missing answer keys, ranks those unresolved keys for attention, and maps theory marks to each attempt’s own question order. Grade thresholds are evaluated using two-decimal normalized percentages.
+2. Student academic progress tracker: published, graded results only; own-student view; average, best score, result count, trend and history.
+3. Teacher feedback: the existing mark-scripts workflow already supports per-question feedback and overall feedback; the migration adds a narrowly scoped teacher feedback RPC for future feedback-only use without changing marks.
+4. Admin school-wide performance overview: registered student count, published graded result count and school average added to monitoring.
+5. Examination timetable: admin can create/delete schedules; teachers see schedules for assigned subjects; students see schedules for their class.
+6. Parent report history: logs WhatsApp click-to-chat link openings, not actual message delivery. Click-to-chat has no reliable confirmation that Send was pressed, or that a parent received/read a message.
+
+DATABASE ACTION REQUIRED
+Run 017_academic_progress_timetable_delivery.sql once in the correct Genii-Smart Academy Supabase project before using timetable or WhatsApp link-open history. No existing tables are dropped or existing result rows changed.
+
+TEST CHECKLIST
+- Verify a teacher's MCQ, fill-in-the-gap and theory question analysis; missing objective key must show a missing-key warning.
+- Verify student progress shows only published/graded results for the signed-in student.
+- Verify teacher per-question and overall comments appear to the student after publication.
+- Verify admin school-wide summary counts/average.
+- Create a timetable entry as admin; confirm assigned teacher and correct-class student can view it; confirm other classes cannot.
+- Open a parent WhatsApp link; confirm history says link opened, never delivered.
+- Re-test parent contact lookup, weekly reports, student report cards, grading colours, login, exam submission and mobile navigation.

@@ -1,0 +1,20 @@
+GENII-SMART ACADEMY CBT — WEEKLY REPORTS
+
+Teacher score sheets
+- Open Teacher Dashboard > Your examinations.
+- Select Generate score sheet beside an exam.
+- The sheet includes all active students assigned to that subject, including students who did not attempt it.
+- Positions and class statistics use graded attempts only. Print or save as PDF.
+
+Administrator weekly reports
+- Open Administrator Dashboard > Weekly student report cards for parents.
+- Select week start/end and optionally a class, then generate.
+- Add each child's parent/guardian name and WhatsApp number in international digits (e.g. 2348012345678). The same number can be entered for siblings. Save contacts.
+- Print each report to PDF. Open the WhatsApp message link and attach that child's PDF manually.
+- Reports include all submissions in the chosen week. Marks/percentages are disclosed only after grading and publication; pending results are labelled.
+
+IMPORTANT WHATSAPP LIMITATION
+This version uses click-to-chat (wa.me) and manual PDF attachment. It does not automatically send messages or attachments. Fully automatic delivery requires WhatsApp Business Platform approval, an approved message template, secure server-side credentials and a Supabase Edge Function.
+
+DATABASE INSTALLATION
+Run 016_weekly_parent_reports.sql once in the CBT Supabase SQL Editor. This creates only the parent contact table and admin-only RLS policy. Do not run this in the separate Virtual Classroom project.

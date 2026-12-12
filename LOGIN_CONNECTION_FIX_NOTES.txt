@@ -1,0 +1,16 @@
+GENII SMART ACADEMY CBT — LOGIN CONNECTION INITIALIZATION FIX
+
+What was changed:
+- Supabase client initialization is now exposed consistently as the browser-global `dbClient` variable for the login page, shared utilities and dashboards.
+- Added a clear startup diagnostic if the Supabase JavaScript SDK fails to load, instead of allowing a later undefined-client error to obscure the cause.
+- Login now displays a useful connection initialization message when the client is unavailable.
+
+What was preserved:
+- Existing Supabase project URL and publishable key in supabase.js were not changed.
+- No database tables, policies, RPCs or SQL migrations were changed or added.
+- Existing exam expiry display, weekly reports, score sheets, parent contact features, teacher answer review and 10-minute inactivity logout were retained.
+
+Validation:
+- JavaScript syntax checks passed for supabase.js, shared.js, and inline scripts in index.html.
+- ZIP integrity check passed.
+- This is a static code check only. A live login test against the school's Supabase project is still required.

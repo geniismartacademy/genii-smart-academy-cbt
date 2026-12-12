@@ -285,3 +285,52 @@ dialog button{margin:12px 8px 4px 0}
  .question-nav button{min-width:38px}
 }
 @media(prefers-reduced-motion:reduce){.card,.dashboard-nav>a{transition:none!important}}
+
+/* Student-visible examination closing date and time */
+.exam-expiry{margin:.55rem 0;padding:.55rem .7rem;border-left:3px solid #d59b24;background:#fff8e7;border-radius:5px;color:#49370d;font-size:.94rem}
+
+/* Weekly parent report WhatsApp action */
+.whatsapp-report-link{display:inline-block;background:#168447;color:#fff!important;padding:10px 15px;border-radius:7px;font-weight:700;text-decoration:none;margin:4px 0}
+.whatsapp-report-link:hover{background:#116b39;text-decoration:none}
+
+/* Navigation clarity update — solid menu items visible before hover on every dashboard */
+.dashboard-nav>a,
+.dashboard-nav>a:link,
+.dashboard-nav>a:visited{
+  background:#24496f;
+  border-color:#426486;
+  color:#ffffff;
+  opacity:1;
+  text-shadow:none;
+}
+.dashboard-nav>a::before{
+  background:#176b72;
+  color:#ffffff;
+}
+.dashboard-nav>a:hover,
+.dashboard-nav>a:focus-visible{
+  background:#32658a;
+  border-color:#79c9c2;
+  color:#ffffff;
+}
+.dashboard-nav>a.active,
+.dashboard-nav>a.active:visited{
+  background:#087f80;
+  border-color:#56c8bd;
+  color:#ffffff;
+}
+.dashboard-nav>a.active::before{
+  background:#ffffff;
+  color:#087f80;
+}
+
+
+/* Accessible show/hide control for the shared Admin, Teacher and Student sign-in form */
+.password-preview-field{display:flex;align-items:stretch;gap:8px;width:100%}
+.password-preview-field input{flex:1;min-width:0}
+.password-preview-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 46px;min-width:46px;padding:0 10px;border:1px solid #9aabc0;border-radius:7px;background:#eef3f8;color:#173b5d;font:inherit;font-weight:700;cursor:pointer}
+.password-preview-toggle:hover,.password-preview-toggle:focus-visible{background:#dce9f4;border-color:#315f86;outline:2px solid transparent}
+.password-preview-toggle:focus-visible{box-shadow:0 0 0 3px rgba(49,95,134,.22)}
+@media(max-width:420px){.password-preview-field{gap:6px}.password-preview-toggle{flex-basis:44px;min-width:44px;padding:0 8px}}
+
+.password-eye-icon{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
