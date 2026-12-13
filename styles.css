@@ -334,3 +334,5 @@ dialog button{margin:12px 8px 4px 0}
 @media(max-width:420px){.password-preview-field{gap:6px}.password-preview-toggle{flex-basis:44px;min-width:44px;padding:0 8px}}
 
 .password-eye-icon{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.security-note.security-warning{background:#fff0ed;color:#9b1c12;border:1px solid #f2b8ae;font-weight:700}

@@ -1,0 +1,44 @@
+GENII-SMART ACADEMY CBT — EXAM SECURITY TEST CHECKLIST
+
+Before live use, install 018_exam_security_monitoring.sql and deploy the website files. Use a test student account and a short test examination.
+
+1. Start/resume gate
+- Click Start examination.
+- Confirm the browser requests full-screen mode before the exam starts.
+- Deny full-screen and confirm the exam does not start.
+- Allow full-screen and confirm the exam starts.
+
+2. Focus and tab switching
+- Switch to another browser tab, then return.
+- Confirm a warning appears and the event is recorded.
+- Confirm one tab switch is counted once even if both TAB HIDDEN and WINDOW BLUR are recorded.
+- Repeat until three counted violations are reached; confirm the exam submits and the server confirms submission.
+
+3. Full-screen exit
+- Exit full-screen while an exam is active.
+- Confirm FULLSCREEN EXIT is recorded and counts as a violation.
+
+4. Restricted actions
+- Try right-click, copy and cut in the exam page; confirm they are blocked and recorded.
+- In an objective exam, try paste; confirm it is blocked and recorded.
+- In a theory exam, confirm normal answer typing remains available; paste is not blocked by the page-level paste handler.
+
+5. Randomization and marking
+- Start the same test exam with two different student accounts.
+- Confirm question order differs where the random selection allows it.
+- Confirm MCQ option display order is shuffled while the original option-to-answer mapping remains correct.
+- Submit and confirm objective auto-marking still awards the correct score.
+
+6. Teacher/Admin security reports
+- Sign in as the teacher who created the exam and refresh Exam security activity.
+- Confirm the student's name, exam, counted violations and event timestamps appear.
+- Sign in as Admin and confirm school-wide security events appear.
+
+7. Inactivity logout
+- Sign in as Admin, Teacher and Student separately.
+- Leave the CBT untouched; confirm a warning appears at about 9 minutes and sign-out occurs after 10 minutes.
+- Move the mouse or interact after the warning; confirm the warning clears and the timer restarts.
+- Open two tabs for the same account; activity in one tab should keep the other tab's session active.
+- Switch accounts in a browser profile and confirm activity timestamps are scoped to the signed-in user.
+
+IMPORTANT: Browser security signals are deterrents and audit records, not conclusive proof of misconduct. Three-violation auto-submit requires internet connectivity and successful server confirmation. Test before a live examination.
