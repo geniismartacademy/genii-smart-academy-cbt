@@ -1,0 +1,25 @@
+GENII-SMART ACADEMY CBT — BULK WHATSAPP PARENT REPORT SENDER
+
+WHAT WAS ADDED
+- A Bulk WhatsApp Parent Report Sender panel in Admin > Weekly parent reports.
+- It queues all generated reports that have a saved parent WhatsApp number.
+- It opens each parent's individual WhatsApp chat with that student's own 30-day HTTPS report link and a personalised message.
+- The administrator presses Send in WhatsApp, returns to the CBT dashboard, and clicks “I sent this — open next parent”.
+- The administrator can skip a parent or pause and resume the queue.
+- Queue progress is saved in this browser for the selected week and class, so it can be resumed after a refresh on the same browser/device.
+- Students without a saved parent WhatsApp number are excluded and counted in the status message.
+
+IMPORTANT WHATSAPP LIMITATION
+This works with ordinary WhatsApp and the WhatsApp Business phone app / WhatsApp Web. Those consumer apps do not provide the CBT website with a reliable confirmation that a message was actually sent or delivered. Therefore, “marked sent” means the administrator confirmed it after pressing Send; it is not a delivery receipt. One parent chat opens at a time and the administrator must press Send for each parent. Fully automatic background delivery would require the official WhatsApp Business Platform / Cloud API.
+
+HOW TO USE
+1. Deploy this complete CBT package to the existing Netlify site.
+2. Open Admin > Weekly parent reports.
+3. Select the week and class (choose All classes for the whole school).
+4. Click Generate & save reports for students and wait until saving finishes.
+5. Click Start / resume bulk sending.
+6. In WhatsApp, verify the parent chat and message, then press Send.
+7. Return to the CBT dashboard and click I sent this — open next parent.
+8. Repeat. Use Skip this parent for a parent you cannot contact, or Pause to continue later.
+
+The existing individual send buttons remain available. No database schema or SQL migration was changed. Existing parent contacts, student report records, short links, and 30-day link expiry are retained. Queue progress is local to the same browser/device and selected week/class; it is not a server-side delivery log.

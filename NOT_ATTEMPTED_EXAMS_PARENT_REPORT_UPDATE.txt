@@ -1,0 +1,12 @@
+GENII-SMART ACADEMY CBT — NOT-ATTEMPTED EXAMS IN PARENT REPORT
+
+The weekly parent report now includes published examinations whose expiry date falls inside the selected reporting week, even when a student has no submission for that examination.
+
+Such a row is labelled NOT ATTEMPTED and includes the comment:
+“Student did not attempt this examination before it expired.”
+
+The exam name, subject and expiry date are shown. Score, percentage and grade are left blank; a missed exam is not misrepresented as a submitted exam with zero marks. The report summary also counts exams not attempted. The PDF output includes the same row and comment.
+
+Existing submissions are checked across the student's submission history so an older attempt is not incorrectly labelled as missed merely because it falls outside the selected week's submission date range.
+
+No database schema or SQL changes are included. Existing SQL 020 and the parent PDF storage/short-link workflow remain unchanged. The change is in the admin weekly report generation and PDF rendering. Deploy the full package and test with a student who had an exam expire during the selected week without ever starting it.

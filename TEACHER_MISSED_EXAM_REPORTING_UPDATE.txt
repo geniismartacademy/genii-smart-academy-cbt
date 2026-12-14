@@ -1,0 +1,16 @@
+TEACHER DASHBOARD — MISSED EXAM REPORTING UPDATE
+
+The Generate score sheet and Analyse performance reports now identify students who did not attempt an examination before its expiry.
+
+Generate score sheet:
+- Keeps the assigned subject roster so students with no submission are not omitted.
+- After the exam end date/time, students with no submission are labelled NOT ATTEMPTED — MISSED.
+- Before expiry, students with no submission are labelled Not attempted yet, not as missed.
+
+Analyse performance:
+- For an expired exam, loads the assigned subject roster and compares it with submissions.
+- Displays the number of students who missed the exam and a separate table with student name, ID, class, NOT ATTEMPTED status, and a follow-up comment.
+- Advises the teacher to follow up with the student and parent/guardian. It identifies a participation concern without making an unsupported judgement about the student's character or seriousness.
+- Students who have not attempted an exam that is still open are not counted as missed.
+
+No database migration is added. The existing teacher_subject_score_roster RPC and exams.ends_at field are used. Existing submissions, marks, results, and parent reports are preserved.

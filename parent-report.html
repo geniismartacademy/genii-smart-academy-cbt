@@ -17,7 +17,14 @@
   const safeName=String(report.student_name||'Student').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   details.innerHTML=`<p><b>Student:</b> ${safeName}</p><p><b>Report week:</b> ${report.week_start} to ${report.week_end}</p><p><b>Available until:</b> ${new Date(report.expires_at).toLocaleDateString('en-NG')}</p>`;
   const link=document.createElement('a');link.href=pdfUrl;link.className='button-link';link.setAttribute('download','');link.textContent='Download Weekly Report PDF';actions.appendChild(link);
-  preview.textContent='Select the download button above to save the official PDF report to your phone or computer.';
+  const frame=document.createElement('iframe');
+  frame.src=pdfUrl+'#toolbar=1&navpanes=0&view=FitH';
+  frame.title='Weekly student report PDF';
+  frame.style.cssText='width:100%;height: min(85vh, 900px);min-height:620px;border:1px solid #d5dce8;border-radius:10px;background:#fff;';
+  frame.setAttribute('loading','eager');
+  preview.appendChild(frame);
+  const note=document.createElement('p');note.className='muted';note.textContent='If the PDF preview does not appear in your browser, use the Download Weekly Report PDF button above.';
+  preview.appendChild(note);
  }catch(e){status.textContent=e.message||'The report could not be opened.';status.className='msg error';}
 })();
 </script></body></html>
