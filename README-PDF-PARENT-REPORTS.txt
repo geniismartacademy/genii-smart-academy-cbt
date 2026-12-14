@@ -1,22 +1,17 @@
-GENII-SMART ACADEMY CBT — PARENT PDF REPORT UPDATE
+GENII-SMART ACADEMY CBT — WEEKLY PDF REPORTS
 
-WHAT CHANGED
-- Weekly parent report cards now have a print-ready A4 layout.
-- Score and grade colours are preserved in the print layout, including light colour fills.
-- The PDF includes a report reference, generation date and school verification note.
-- WhatsApp click-to-chat text is now a short note asking the parent to see the attached PDF; it no longer sends the student's scores as editable message text.
-- No database migration is required for this frontend-only update.
-
-HOW TO SEND A REPORT (OPTION A)
-1. Sign in to the CBT app as Admin.
-2. Open Weekly student report cards for parents.
-3. Select the week and class, then generate the reports.
-4. On the student's report, click Create PDF / Print report.
-5. In the browser print dialog, choose Save as PDF and save the file. Enable Background graphics / Print backgrounds so the table colours appear.
-6. Return to the CBT report page and click Open WhatsApp to attach PDF.
-7. In WhatsApp, use the attachment (paperclip) icon, choose Document, select the PDF you saved, and send it to the parent.
+WHAT THE FINAL WORKFLOW DOES
+- Admin generates a weekly report for every active student in the selected class, or all classes.
+- The PDF is rendered as a flattened, image-based A4 landscape document. The table, grade colours, and report reference are preserved.
+- The app checks the rendered report for visible content and validates the generated PDF before allowing download, upload or sharing. Empty weeks still produce a visible “No examinations attempted” row.
+- Download PDF saves the report to the admin's device.
+- The same generated PDF is stored in the student's private account. Students see it under My Weekly Report Cards and can download it after signing in.
+- Share PDF attachment uses native device sharing when supported. On Windows/WhatsApp Web, download and manually attach the file in the parent chat.
+- Send short WhatsApp PDF link opens WhatsApp with a 12-character /r/CODE link. The parent does not need a CBT login. The link expires after 30 days.
 
 IMPORTANT
-- Browser click-to-chat links cannot attach a local file automatically. The PDF must be attached manually in WhatsApp under Option A.
-- PDF output makes casual alteration harder, but no ordinary PDF is absolutely tamper-proof. Parents can verify the report reference with the school.
-- This update changes only the admin weekly parent report PDF/WhatsApp workflow. It does not require SQL 019 or any new SQL migration.
+- SQL 020 has already been confirmed successful by the school administrator. Do not rerun it. This frontend package needs no additional SQL.
+- The parent short link is a bearer link: anyone who receives it can access that report until it expires. Share privately.
+- The PDF is flattened to make ordinary text editing difficult, but no PDF can be guaranteed impossible to alter.
+- WhatsApp does not let a browser silently attach a local file to WhatsApp Web. The admin must select the downloaded PDF and press Send.
+- Live Netlify/Supabase/WhatsApp and actual user-browser tests remain necessary after deployment.

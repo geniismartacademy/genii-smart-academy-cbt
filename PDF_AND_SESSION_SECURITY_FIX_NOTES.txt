@@ -1,0 +1,15 @@
+GENII-SMART ACADEMY CBT — FINAL PDF, STUDENT REPORT AND SESSION FIX
+
+Included in this package:
+- Weekly report PDFs are generated locally from the report data as flattened, image-based PDF pages. The old html2pdf CDN dependency has been removed.
+- PDF rendering checks that the page contains visible report content before download, upload or sharing. Empty weeks still produce a readable report with a clear no-examinations row.
+- The same PDF generator is used for Download PDF, saving the official PDF into the student account, and sharing the attachment.
+- Parent WhatsApp sharing continues to support a 12-character short link, with the link valid for 30 days. Laptop WhatsApp Web still requires manual paperclip > Document > select downloaded PDF > Send for direct attachment; the short-link option is the simpler laptop route.
+- Fixed the parent-report page to validate the signed_url returned by SQL 020. The resolver does not return storage_path.
+- Student dashboard keeps the official PDF reports under My Weekly Report Cards with a download link; it also shows weekly report summaries.
+- Supabase authentication now uses tab-scoped sessionStorage and clears the old localStorage auth token. Closing a tab should require a fresh login when the CBT link is opened in a new tab.
+- Ten-minute inactivity logout timestamp now uses sessionStorage, matching the tab-scoped login.
+
+DATABASE: SQL 020 is already reported successful by the school administrator. Do not run it again for this update. No new SQL is included or required.
+
+VALIDATION LIMIT: JavaScript syntax, package contents and PDF file structure are checked in this environment. The live Netlify site, live Supabase data, WhatsApp delivery, and the user's actual browser must still be tested after deployment.

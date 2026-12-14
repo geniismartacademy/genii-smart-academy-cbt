@@ -1,0 +1,10 @@
+PARENT WEEKLY REPORT DELIVERY — CURRENT BEHAVIOUR
+
+1. Admin generates and saves weekly PDF reports for all active students.
+2. The PDF is stored in the student's account and is downloadable from the student dashboard.
+3. Admin can send the parent a short WhatsApp link (`/r/CODE`) that opens the PDF directly without requiring the parent to sign in.
+4. The short parent link expires after 30 days.
+5. “Share PDF attachment” remains available. Supported devices may pass the file to the native share sheet. On ordinary laptop browsers, the teacher must download the PDF and attach it manually in WhatsApp Web; a website cannot silently attach a local file.
+6. Download PDF and Print report remain available.
+
+The short link is a bearer link: anyone with the link can open that student's report until it expires. The WhatsApp message is prefilled; the admin must press Send.

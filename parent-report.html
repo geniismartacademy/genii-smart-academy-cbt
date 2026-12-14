@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142b52"><title>Genii-Smart Academy | Parent Report</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script></head>
+<body><main class="wrap" style="max-width:900px"><section class="card" style="margin-top:32px"><h1>Genii-Smart Academy</h1><h2>Weekly Student Report</h2><p id="reportStatus" class="muted" role="status">Verifying your secure report link…</p><div id="reportDetails"></div><div id="reportActions"></div><div id="reportPreview" style="margin-top:18px"></div><p class="muted" style="margin-top:24px">This is an official Genii-Smart Academy CBT report. The link is time-limited and should only be shared with the student's parent or guardian.</p></section></main>
+<script>
+(async function(){
+ const status=document.getElementById('reportStatus'),details=document.getElementById('reportDetails'),actions=document.getElementById('reportActions'),preview=document.getElementById('reportPreview');
+ try{
+  const code=new URLSearchParams(location.search).get('c');
+  if(!code||!/^[A-HJ-NP-Z2-9]{12}$/.test(code))throw new Error('This report link is incomplete or invalid. Please ask the school to resend it.');
+  if(!window.dbClient)throw new Error('The report service could not be reached. Please refresh this page.');
+  const {data,error}=await dbClient.rpc('resolve_parent_weekly_report',{p_code:code});
+  if(error)throw error;
+  const report=Array.isArray(data)?data[0]:data;
+  if(!report?.signed_url||!report?.expires_at||new Date(report.expires_at).getTime()<=Date.now())throw new Error('This report link has expired or is no longer available. Please contact the school.');
+  const pdfUrl=report.signed_url;if(!pdfUrl||!/^https:\/\//i.test(pdfUrl))throw new Error('The PDF download could not be prepared. Please contact the school.');
+  status.textContent='Your report is ready.';
+  const safeName=String(report.student_name||'Student').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  details.innerHTML=`<p><b>Student:</b> ${safeName}</p><p><b>Report week:</b> ${report.week_start} to ${report.week_end}</p><p><b>Available until:</b> ${new Date(report.expires_at).toLocaleDateString('en-NG')}</p>`;
+  const link=document.createElement('a');link.href=pdfUrl;link.className='button-link';link.setAttribute('download','');link.textContent='Download Weekly Report PDF';actions.appendChild(link);
+  preview.textContent='Select the download button above to save the official PDF report to your phone or computer.';
+ }catch(e){status.textContent=e.message||'The report could not be opened.';status.className='msg error';}
+})();
+</script></body></html>

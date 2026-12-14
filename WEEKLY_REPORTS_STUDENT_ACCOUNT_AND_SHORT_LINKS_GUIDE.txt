@@ -1,0 +1,37 @@
+GENII-SMART ACADEMY CBT — WEEKLY REPORTS AND SHORT PARENT LINKS
+
+WHAT THE CBT DOES
+1. Admin leaves Class as “All classes” and clicks “Generate & save reports for students”.
+2. The app creates an individual flattened PDF for every active student in the selected week, including a clear no-examinations row when there were no attempts.
+3. Each official PDF is saved in the private Supabase Storage bucket and listed on that student dashboard under My Weekly Report Cards > Official PDF reports published by the school. The student can download their own PDF after signing in.
+4. Admin can download each PDF, share the PDF attachment where the device supports it, or send the parent a short HTTPS `/r/CODE` WhatsApp link. The short link resolves to the private PDF and expires after 30 days.
+5. A separate weekly summary remains visible on the student's dashboard.
+
+DATABASE STATUS
+- The school administrator has confirmed that 020_weekly_reports_student_accounts_short_parent_links.sql ran successfully in the CBT Supabase project. DO NOT run SQL 020 again for this package.
+- This update requires no new SQL migration. Keep the existing SQL 019 and SQL 020 changes in place.
+- Do not run any of these CBT migrations in the separate Virtual Classroom Supabase project.
+
+DEPLOYMENT
+- Upload/publish the complete folder to the existing Genii-Smart Academy CBT Netlify site, replacing the older CBT website files.
+- Hard-refresh the site after publishing. Users will need to sign in again because authentication is now tab-scoped.
+
+PARENT SHARING
+- “Send short WhatsApp PDF link” opens WhatsApp addressed to the saved parent number. Review the prefilled message and press Send. The link is available for 30 days.
+- “Share PDF attachment” uses the device's file-sharing menu when supported. On a Windows laptop/WhatsApp Web, the browser cannot silently attach a local file: download the PDF, open the parent chat, choose paperclip > Document, select the PDF, and press Send.
+- The flattened PDF preserves the table and grade colours and makes ordinary text editing difficult, but no PDF can be guaranteed impossible to alter.
+
+TEST AFTER DEPLOYMENT
+1. Admin: select a week, leave Class = All classes, and generate reports. Confirm each student's report card says it was saved.
+2. Admin: click Download PDF for a student and confirm the downloaded file opens and shows the full report (not a blank page).
+3. Admin: click Send short WhatsApp PDF link. Confirm WhatsApp opens with the short HTTPS `/r/CODE` link. Open the link in a private/incognito window and confirm the parent page shows the student's name and the PDF download.
+4. Student: sign in, open My Report Cards, confirm only that student's official report appears, and click Download official PDF report.
+5. Student: close the browser tab completely, open the CBT URL in a new tab, and confirm login is required.
+6. Leave a signed-in test account inactive for 10 minutes and confirm it is signed out.
+
+LINK SECURITY
+- Parent links use a random 12-character code and expire after 30 days. Anyone who receives or forwards the link can access that specific report until expiry. Do not post report links publicly.
+- Students can continue to access their own saved reports after parent-link expiry because their authenticated dashboard creates a fresh short-lived download URL.
+
+VALIDATION LIMIT
+The package has been checked locally for JavaScript syntax, SVG report layout, PDF signature, multi-page PDF structure and ZIP integrity. Live Netlify/Supabase/WhatsApp and real-browser behaviour still require the school's post-deployment test above.

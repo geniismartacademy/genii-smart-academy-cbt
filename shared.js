@@ -20,28 +20,181 @@ async function recordSchoolActivity(action){
 
 
 // Ten-minute inactivity logout for Admin, Teacher and Student accounts.
-// Activity timestamps are scoped to the authenticated user and shared across that user's tabs.
+// Only real user interaction resets the clock. Returning to a tab checks expiry;
+// it does NOT count as activity. The timestamp is scoped to this browser tab.
 const CBT_IDLE_TIMEOUT_MS = 10 * 60 * 1000;
 const CBT_IDLE_WARNING_MS = 9 * 60 * 1000;
-const CBT_IDLE_CHECK_MS = 5000;
+const CBT_IDLE_CHECK_MS = 1000;
 let cbtIdleTimer = null, cbtIdleWarningTimer = null, cbtIdleCheckTimer = null;
 let cbtIdleLogoutInProgress = false, cbtIdleSessionUserId = null;
-let cbtLastActivityWrite = 0, cbtFallbackLastActivity = 0, cbtWarningShown = false, cbtLastPointerMove = 0;
-function cbtActivityKey(){return cbtIdleSessionUserId ? `genii_cbt_last_activity_at_${cbtIdleSessionUserId}` : null;}
-function cbtReadLastActivity(){const key=cbtActivityKey();try{const value=Number(key&&localStorage.getItem(key));return Number.isFinite(value)&&value>0?value:cbtFallbackLastActivity;}catch(e){return cbtFallbackLastActivity;}}
-function cbtWriteLastActivity(value){cbtFallbackLastActivity=value;const key=cbtActivityKey();try{if(key)localStorage.setItem(key,String(value));}catch(e){}}
-function cbtShowIdleWarning(){if(cbtWarningShown||!cbtIdleSessionUserId)return;cbtWarningShown=true;let el=document.getElementById('cbtIdleWarning');if(!el){el=document.createElement('div');el.id='cbtIdleWarning';el.setAttribute('role','alert');el.style.cssText='position:fixed;z-index:99999;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(92vw,560px);padding:14px 18px;border-radius:10px;background:#7a3d00;color:#fff;font-weight:600;box-shadow:0 5px 24px #0004;text-align:center';document.body.appendChild(el);}el.textContent='You will be signed out in 1 minute due to inactivity. Move your mouse, touch the screen, or press a key to remain signed in.';}
-function cbtClearIdleWarning(){const el=document.getElementById('cbtIdleWarning');if(el)el.remove();cbtWarningShown=false;}
-function cbtStopIdleMonitor(){if(cbtIdleTimer)clearTimeout(cbtIdleTimer);if(cbtIdleWarningTimer)clearTimeout(cbtIdleWarningTimer);if(cbtIdleCheckTimer)clearInterval(cbtIdleCheckTimer);cbtIdleTimer=null;cbtIdleWarningTimer=null;cbtIdleCheckTimer=null;cbtIdleSessionUserId=null;cbtClearIdleWarning();}
-function cbtScheduleIdleCheck(){if(cbtIdleTimer)clearTimeout(cbtIdleTimer);if(cbtIdleWarningTimer)clearTimeout(cbtIdleWarningTimer);const last=cbtReadLastActivity();if(!last){cbtWriteLastActivity(Date.now());return cbtScheduleIdleCheck();}const elapsed=Date.now()-last,remaining=CBT_IDLE_TIMEOUT_MS-elapsed;if(remaining<=0){cbtExpireIdleSession();return;}if(remaining<=CBT_IDLE_TIMEOUT_MS-CBT_IDLE_WARNING_MS)cbtShowIdleWarning();else cbtIdleWarningTimer=setTimeout(cbtShowIdleWarning,Math.max(0,CBT_IDLE_WARNING_MS-elapsed));cbtIdleTimer=setTimeout(cbtExpireIdleSession,remaining+50);}
-function cbtMarkActivity(){if(!cbtIdleSessionUserId||cbtIdleLogoutInProgress)return;const now=Date.now();if(now-cbtLastActivityWrite>=1000){cbtLastActivityWrite=now;cbtWriteLastActivity(now);}cbtClearIdleWarning();cbtScheduleIdleCheck();}
-async function cbtExpireIdleSession(){if(!cbtIdleSessionUserId||cbtIdleLogoutInProgress)return;if(Date.now()-cbtReadLastActivity()<CBT_IDLE_TIMEOUT_MS){cbtScheduleIdleCheck();return;}cbtIdleLogoutInProgress=true;cbtStopIdleMonitor();try{await dbClient.auth.signOut({scope:'local'});}catch(e){console.warn('Automatic sign-out encountered an error:',e?.message||e);}location.replace('index.html?reason=idle');}
-function cbtCheckOnReturn(){if(!cbtIdleSessionUserId||cbtIdleLogoutInProgress)return;if(Date.now()-cbtReadLastActivity()>=CBT_IDLE_TIMEOUT_MS){cbtExpireIdleSession();return;}cbtMarkActivity();}
-function cbtStartIdleMonitor(user){if(!user?.id)return;if(cbtIdleSessionUserId===user.id&&cbtIdleCheckTimer){cbtScheduleIdleCheck();return;}cbtStopIdleMonitor();cbtIdleSessionUserId=user.id;cbtIdleLogoutInProgress=false;if(!cbtReadLastActivity()){const now=Date.now();cbtWriteLastActivity(now);cbtLastActivityWrite=now;}cbtScheduleIdleCheck();cbtIdleCheckTimer=setInterval(()=>{if(Date.now()-cbtReadLastActivity()>=CBT_IDLE_TIMEOUT_MS)cbtExpireIdleSession();},CBT_IDLE_CHECK_MS);}
-['pointerdown','keydown','touchstart','scroll','wheel','input','change'].forEach(type=>window.addEventListener(type,cbtMarkActivity,{capture:true,passive:true}));
-window.addEventListener('pointermove',()=>{const now=Date.now();if(now-cbtLastPointerMove>1000){cbtLastPointerMove=now;cbtMarkActivity();}},{capture:true,passive:true});
-window.addEventListener('focus',cbtCheckOnReturn);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cbtCheckOnReturn();});
-window.addEventListener('pageshow',cbtCheckOnReturn);
-window.addEventListener('storage',event=>{const key=cbtActivityKey();if(key&&event.key===key&&cbtIdleSessionUserId)cbtScheduleIdleCheck();});
-if(dbClient?.auth?.onAuthStateChange){dbClient.auth.onAuthStateChange((event,session)=>{if(session?.user){if(event==='SIGNED_IN'){const now=Date.now();cbtIdleSessionUserId=session.user.id;cbtWriteLastActivity(now);cbtLastActivityWrite=now;}cbtStartIdleMonitor(session.user);}else{cbtStopIdleMonitor();if(event==='SIGNED_OUT'&&!cbtIdleLogoutInProgress&&!/index\.html$/i.test(location.pathname))location.replace('index.html');}});dbClient.auth.getSession().then(({data,error})=>{if(!error&&data?.session?.user)cbtStartIdleMonitor(data.session.user);}).catch(e=>console.warn('Could not initialise inactivity monitor:',e));}
+let cbtLastActivityWrite = 0, cbtFallbackLastActivity = 0, cbtWarningShown = false;
+let cbtLastPointerMove = {x: null, y: null, at: 0};
+
+function cbtActivityKey(){
+  return cbtIdleSessionUserId ? `genii_cbt_last_activity_at_${cbtIdleSessionUserId}` : null;
+}
+function cbtReadLastActivity(){
+  const key = cbtActivityKey();
+  let value = 0;
+  try { value = Number(key && sessionStorage.getItem(key)); } catch(e) {}
+  if (!Number.isFinite(value) || value <= 0) value = 0;
+  // Keep the in-memory timestamp authoritative if storage is unavailable or
+  // an event has updated this tab more recently than the stored value.
+  value = Math.max(value, cbtFallbackLastActivity);
+  // Protect against a corrupt/future timestamp preventing expiry indefinitely.
+  if (value > Date.now() + 5000) value = Date.now();
+  return value;
+}
+function cbtWriteLastActivity(value){
+  cbtFallbackLastActivity = value;
+  const key = cbtActivityKey();
+  try { if(key) sessionStorage.setItem(key, String(value)); } catch(e) {}
+}
+function cbtShowIdleWarning(){
+  if(cbtWarningShown || !cbtIdleSessionUserId) return;
+  cbtWarningShown = true;
+  let el = document.getElementById('cbtIdleWarning');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'cbtIdleWarning';
+    el.setAttribute('role','alert');
+    el.style.cssText = 'position:fixed;z-index:99999;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(92vw,560px);padding:14px 18px;border-radius:10px;background:#7a3d00;color:#fff;font-weight:600;box-shadow:0 5px 24px #0004;text-align:center';
+    document.body.appendChild(el);
+  }
+  el.textContent = 'You will be signed out in 1 minute due to inactivity. Move your mouse, touch the screen, or press a key to remain signed in.';
+}
+function cbtClearIdleWarning(){
+  const el = document.getElementById('cbtIdleWarning');
+  if(el) el.remove();
+  cbtWarningShown = false;
+}
+function cbtStopIdleMonitor(){
+  if(cbtIdleTimer) clearTimeout(cbtIdleTimer);
+  if(cbtIdleWarningTimer) clearTimeout(cbtIdleWarningTimer);
+  if(cbtIdleCheckTimer) clearInterval(cbtIdleCheckTimer);
+  cbtIdleTimer = cbtIdleWarningTimer = cbtIdleCheckTimer = null;
+  cbtIdleSessionUserId = null;
+  cbtClearIdleWarning();
+}
+function cbtScheduleIdleCheck(){
+  if(!cbtIdleSessionUserId || cbtIdleLogoutInProgress) return;
+  if(cbtIdleTimer) clearTimeout(cbtIdleTimer);
+  if(cbtIdleWarningTimer) clearTimeout(cbtIdleWarningTimer);
+  const last = cbtReadLastActivity();
+  if(!last){
+    const now = Date.now();
+    cbtWriteLastActivity(now);
+    cbtLastActivityWrite = now;
+    return cbtScheduleIdleCheck();
+  }
+  const elapsed = Math.max(0, Date.now() - last);
+  const remaining = CBT_IDLE_TIMEOUT_MS - elapsed;
+  if(remaining <= 0){
+    cbtExpireIdleSession();
+    return;
+  }
+  if(remaining <= CBT_IDLE_TIMEOUT_MS - CBT_IDLE_WARNING_MS) cbtShowIdleWarning();
+  else cbtIdleWarningTimer = setTimeout(cbtShowIdleWarning, Math.max(0, CBT_IDLE_WARNING_MS - elapsed));
+  cbtIdleTimer = setTimeout(cbtExpireIdleSession, remaining + 25);
+}
+function cbtMarkActivity(){
+  if(!cbtIdleSessionUserId || cbtIdleLogoutInProgress) return;
+  const now = Date.now();
+  // Every genuine interaction resets this tab immediately and stores its
+  // timestamp in this tab’s sessionStorage.
+  // Pointer-move events are already throttled by the listener below.
+  cbtLastActivityWrite = now;
+  cbtWriteLastActivity(now);
+  cbtClearIdleWarning();
+  cbtScheduleIdleCheck();
+}
+async function cbtExpireIdleSession(){
+  const userId = cbtIdleSessionUserId;
+  if(!userId || cbtIdleLogoutInProgress) return;
+  if(Date.now() - cbtReadLastActivity() < CBT_IDLE_TIMEOUT_MS){
+    cbtScheduleIdleCheck();
+    return;
+  }
+  cbtIdleLogoutInProgress = true;
+  cbtStopIdleMonitor();
+  try {
+    if(dbClient?.auth) await dbClient.auth.signOut({scope:'local'});
+  } catch(e) {
+    console.warn('Automatic sign-out encountered an error:', e?.message || e);
+  }
+  // Always leave the protected page, even if the network is unavailable.
+  location.replace('index.html?reason=idle');
+}
+function cbtCheckOnReturn(){
+  if(!cbtIdleSessionUserId || cbtIdleLogoutInProgress) return;
+  // Focus/visibility is not user activity. It only prompts an immediate expiry check.
+  if(Date.now() - cbtReadLastActivity() >= CBT_IDLE_TIMEOUT_MS) cbtExpireIdleSession();
+  else cbtScheduleIdleCheck();
+}
+function cbtStartIdleMonitor(user){
+  if(!user?.id) return;
+  if(cbtIdleSessionUserId === user.id && cbtIdleCheckTimer){
+    cbtScheduleIdleCheck();
+    return;
+  }
+  cbtStopIdleMonitor();
+  cbtIdleSessionUserId = user.id;
+  cbtIdleLogoutInProgress = false;
+  if(!cbtReadLastActivity()){
+    const now = Date.now();
+    cbtWriteLastActivity(now);
+    cbtLastActivityWrite = now;
+  }
+  cbtScheduleIdleCheck();
+  // A frequent lightweight check also covers throttled or delayed timeout callbacks.
+  cbtIdleCheckTimer = setInterval(() => {
+    if(cbtIdleSessionUserId && !cbtIdleLogoutInProgress && Date.now() - cbtReadLastActivity() >= CBT_IDLE_TIMEOUT_MS) cbtExpireIdleSession();
+  }, CBT_IDLE_CHECK_MS);
+}
+
+// Listen for deliberate user input. Pointer movement counts only when it moves
+// a meaningful distance, avoiding tiny sensor jitter being treated as activity.
+['pointerdown','keydown','touchstart','scroll','wheel','input','change'].forEach(type =>
+  window.addEventListener(type, cbtMarkActivity, {capture:true, passive:true})
+);
+window.addEventListener('pointermove', event => {
+  const now = Date.now();
+  const x = Number(event.clientX), y = Number(event.clientY);
+  const old = cbtLastPointerMove;
+  const moved = old.x === null || Math.abs(x-old.x) + Math.abs(y-old.y) >= 4;
+  if(moved && now-old.at >= 1000){
+    cbtLastPointerMove = {x, y, at:now};
+    cbtMarkActivity();
+  } else if(moved) {
+    cbtLastPointerMove.x = x;
+    cbtLastPointerMove.y = y;
+  }
+}, {capture:true, passive:true});
+
+window.addEventListener('focus', cbtCheckOnReturn);
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible') cbtCheckOnReturn();
+});
+window.addEventListener('pageshow', cbtCheckOnReturn);
+
+if(dbClient?.auth?.onAuthStateChange){
+  dbClient.auth.onAuthStateChange((event, session) => {
+    if(session?.user){
+      if(event === 'SIGNED_IN'){
+        const now = Date.now();
+        cbtIdleSessionUserId = session.user.id;
+        cbtWriteLastActivity(now);
+        cbtLastActivityWrite = now;
+      }
+      cbtStartIdleMonitor(session.user);
+    } else {
+      cbtStopIdleMonitor();
+      if(event === 'SIGNED_OUT' && !cbtIdleLogoutInProgress && !/index\.html$/i.test(location.pathname)){
+        location.replace('index.html');
+      }
+    }
+  });
+  dbClient.auth.getSession().then(({data,error}) => {
+    if(!error && data?.session?.user) cbtStartIdleMonitor(data.session.user);
+  }).catch(e => console.warn('Could not initialise inactivity monitor:', e));
+}

@@ -1,0 +1,22 @@
+GENII-SMART ACADEMY CBT — CLASS-WIDE SUBJECT ASSIGNMENT
+
+WHAT CHANGED
+- Added an Admin dashboard section: “Assign subjects to an entire class”.
+- Select one class, tick one or more subjects, and apply them to every active student currently registered in that class.
+- Existing student-subject assignments are preserved. Only missing student/subject links are inserted.
+- The operation checks the active class roster and reports the number of students and new assignments.
+- This uses the existing student_subjects table and does not require a new SQL migration.
+
+HOW TO USE
+1. Sign in as Admin.
+2. Open “Assign subjects to an entire class”.
+3. Select the class.
+4. Tick the subjects to add.
+5. Click “Add selected subjects to all students in this class” and confirm the roster/count.
+6. Students in that class should see the new subjects through their existing assigned-subject dashboard flow.
+
+IMPORTANT
+- This applies to active students currently registered in the selected class.
+- It does not automatically apply to students who are registered in that class later. Run the same class-wide assignment again when new students are added, if they need those subjects.
+- It does not remove any existing subject assignments and does not alter teacher assignments, exams, questions, submissions, grades, weekly reports, or SQL 020.
+- No database SQL is required for this front-end feature.

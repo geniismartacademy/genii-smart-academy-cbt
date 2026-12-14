@@ -1,0 +1,23 @@
+GENII-SMART ACADEMY CBT — COMBINED FINAL UPDATE
+
+This package is based on the latest CBT source ZIP supplied by the school and combines:
+- The existing CBT corrections and features already present in that source package, including Admin/Teacher/Student dashboards, question-bank management, teacher score sheets and question analysis, report cards, weekly reports, parent contacts, exam security monitoring, password preview, and existing SQL migrations.
+- A stricter 10-minute inactivity monitor for Admin, Teacher and Student. Genuine user interactions reset the timer; focus/visibility changes only check expiry. Activity is shared across tabs. A warning appears at 9 minutes. Automatic sign-out uses local Supabase sign-out and redirects to login.
+- Flattened weekly parent-report PDFs with preserved table/grade colours, native device sharing, saved parent-number display/copy, and private Supabase Storage download-link fallback through WhatsApp.
+
+IMPORTANT DATABASE NOTE
+- No SQL is required for the inactivity logout correction.
+- Existing migrations 016, 017 and 018 are retained in the package but must not be rerun if already applied.
+- New migration 019 is included for the private PDF storage fallback. Run it once in the CBT Supabase project if it has not already been applied. Direct native PDF sharing does not depend on migration 019; the secure-link fallback does.
+- Do not apply any of these files to the separate Virtual Classroom project.
+
+DEPLOYMENT
+1. Back up the currently deployed CBT website folder.
+2. Extract this ZIP and deploy the website files to the existing Genii Smart Academy CBT Netlify site, preserving the current `supabase.js` project URL and publishable/anon key.
+3. In the CBT Supabase SQL Editor, run only `019_parent_report_pdf_share_storage.sql` if it has not already been run. Do not rerun earlier migrations.
+4. Hard-refresh the website after deployment.
+5. Complete the acceptance tests in `COMBINED_FINAL_TEST_CHECKLIST.txt`.
+
+VALIDATION STATUS
+- ZIP archive integrity and JavaScript syntax are checked before release.
+- This environment cannot sign in to the school's live Supabase project or exercise WhatsApp/native sharing on the school's devices. Those live acceptance tests remain necessary.

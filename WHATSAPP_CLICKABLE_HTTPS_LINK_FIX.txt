@@ -1,0 +1,40 @@
+GENII-SMART ACADEMY CBT — WHATSAPP CLICKABLE HTTPS REPORT LINK FIX
+
+Problem fixed
+-------------
+The previous short-link builder used window.location.origin. If the admin opened
+an extracted HTML file from the laptop instead of the hosted CBT website, the
+browser could produce a file:///r/... address. WhatsApp cannot open that as a
+public parent report link.
+
+Correction
+----------
+The WhatsApp short-link builder now uses the school's HTTPS Netlify address:
+https://genii-smart-academy-cbt.netlify.app/r/CODE
+
+The included Netlify _redirects rule maps /r/CODE to parent-report.html?c=CODE.
+The parent report page resolves the code through the existing
+resolve_parent_weekly_report Supabase RPC and then presents the private PDF
+signed download URL. The report's existing 30-day expiry is preserved.
+
+WhatsApp formatting
+-------------------
+The message contains the full HTTPS URL on its own line. WhatsApp Web recognises
+this as a tappable/clickable link. Do not wrap it in Markdown [text](url) syntax.
+
+Database
+--------
+No SQL change is required. SQL 020 remains applied; do not rerun it.
+
+Deployment and test
+-------------------
+Publish the complete CBT folder to the existing Netlify site. Then generate a
+fresh weekly report, click Send short WhatsApp PDF link, and confirm the message
+contains https://genii-smart-academy-cbt.netlify.app/r/ followed by the 12-character
+code. Send it to a test WhatsApp account and click the link. The parent page should
+show the student/report week and the PDF download button.
+
+Validation in this package
+--------------------------
+Admin dashboard inline JavaScript syntax check passed. ZIP integrity check passed.
+The live Netlify site and Supabase RPC were not tested from this build environment.

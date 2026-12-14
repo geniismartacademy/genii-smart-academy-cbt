@@ -1,51 +1,57 @@
-AUTHORITATIVE PORTAL FILES
---------------------------
-index.html
-admin_dashboard.html
-teacher_dashboard.html
-student_dashboard.html
-change_password.html
-shared.js
-styles.css
-supabase.js
+GENII-SMART ACADEMY CBT — FINAL RECHECKED PACKAGE MANIFEST
 
-SUPABASE EDGE FUNCTIONS
-----------------------
-supabase/functions/admin-create-user/index.ts
-supabase/functions/admin-manage-user/index.ts
-supabase/functions/change-own-password/index.ts
+AUTHORITATIVE WEBSITE FILES
+- index.html
+- admin_dashboard.html
+- teacher_dashboard.html
+- student_dashboard.html
+- parent-report.html
+- change_password.html
+- supabase.js
+- shared.js
+- styles.css
+- _redirects
 
-DATABASE MIGRATIONS
--------------------
-database/002_cbt_phase3_alignment.sql
-database/003_genii_smart_academy_phase4.sql
-database/004_exam_security_monitoring.sql
-database/005_school_activity_monitoring.sql
-database/006_combined_account_and_provisional_results.sql
-database/007_optional_password_repair.sql
-database/008_teacher_delete_unattempted_exams.sql
-database/009_published_answer_review.sql
-database/010_secure_student_question_delivery.sql
-database/011_phase1_reliability_phase2_4_school_tools.sql
-database/012_question_bank_management.sql
-database/013_question_bank_safety_patch.sql
-database/014_theory_script_uploads.sql (already applied; do not rerun)
-database/015_theory_script_storage_publication_guard.sql (already applied; do not rerun)
+DATABASE SQL FILES INCLUDED FOR REFERENCE
+- Genii_Smart_Academy_Combined_005_006_Upgrade.sql
+- 007_optional_password_repair.sql
+- 008_teacher_delete_unattempted_exams.sql
+- 009_published_answer_review.sql
+- 010_secure_student_question_delivery.sql
+- 012_question_bank_management.sql
+- 013_question_bank_safety_patch.sql
+- 015_theory_script_storage_publication_guard.sql
+- 016_weekly_parent_reports.sql
+- 017_academic_progress_timetable_delivery.sql
+- 018_exam_security_monitoring.sql
+- 019_parent_report_pdf_share_storage.sql
+- 020_weekly_reports_student_accounts_short_parent_links.sql
 
-REFERENCE / SUPPORT FILES
--------------------------
-reference/001_cbt_multi_role_upgrade_ALREADY_APPLIED.sql (reference only; do not rerun)
-assets/ (older/reference UI assets; top-level HTML files are authoritative)
-PHASE1_PHASE4_RELEASE_NOTES.txt
-PHASE1_PHASE4_INSTALLATION_GUIDE.txt
-PHASE1_PHASE4_TEST_CHECKLIST.txt
-PHASE1_PHASE4_CHANGELOG.txt
+IMPORTANT DATABASE STATUS
+- The school administrator has confirmed SQL 020 ran successfully. Do not rerun SQL 020 for this package.
+- This frontend correction adds no SQL migration. Keep the existing CBT database schema and private parent-report bucket policies in place.
+- SQL files are retained for reference/history. Do not rerun earlier migrations that have already been applied.
+- Keep the CBT Supabase project separate from the Virtual Classroom project.
 
-THEORY SCRIPT UPLOAD UPDATE
-- Student dashboard: multi-file script uploads, pre-upload image previews and page removal, phone camera capture, and computer webcam capture.
-- Teacher dashboard: view original uploads, annotate image pages, and upload externally marked document copies.
-- database/014_theory_script_uploads.sql: already applied by school administrator; do not rerun.
-- database/015_theory_script_storage_publication_guard.sql: run once to enforce student access only while in-progress or after result publication.
+CURRENT FRONTEND FIXES IN THIS PACKAGE
+- Replaced the CDN-dependent html2pdf report builder with an internal SVG-to-image PDF renderer and PDF assembler.
+- Added checks for blank report pages and invalid/incomplete PDF output.
+- Supports multi-page weekly PDFs and students with no examinations in the selected week.
+- The same generated PDF is used for admin download, student-account storage and attachment sharing.
+- Fixed the parent short-link page to use the signed_url returned by SQL 020's resolve_parent_weekly_report function.
+- Student dashboard lists official stored PDF reports with a download link and retains the weekly report summary.
+- Supabase login now uses tab-scoped sessionStorage; the old persistent localStorage auth token is cleared.
+- Ten-minute inactivity tracking uses tab-scoped sessionStorage.
 
-GITHUB PAGES DEPLOYMENT
-- GITHUB_PAGES_DEPLOYMENT_GUIDE.txt
+DEPLOYMENT NOTES
+- Publish the complete folder to the existing Genii-Smart Academy CBT Netlify site.
+- Keep the current CBT Supabase URL and publishable key. Never put a service-role key in browser files.
+- Existing Supabase Edge Functions are not changed by this frontend package; leave the working deployed functions in place.
+- Users must sign in again after deployment because the authentication storage has changed.
+
+VALIDATION
+- JavaScript syntax checks passed for the app scripts.
+- SVG weekly report layouts were rendered and visually inspected, including multi-row and no-examination examples.
+- Generated sample PDFs passed signature, PDF parser and multi-page checks.
+- ZIP archive integrity is checked after packaging.
+- Live Netlify/Supabase/WhatsApp and the school's actual browsers still require post-deployment testing.

@@ -1,0 +1,36 @@
+GENII-SMART ACADEMY CBT — FINAL ACCEPTANCE CHECKLIST
+
+INACTIVITY LOGOUT
+[ ] Admin is signed out after 10 minutes without interaction.
+[ ] Teacher is signed out after 10 minutes without interaction.
+[ ] Student is signed out after 10 minutes without interaction.
+[ ] A warning appears at approximately 9 minutes.
+[ ] A click, key press, touch or scroll before expiry resets the inactivity timer.
+[ ] Switching away from and back to a tab does not falsely reset inactivity.
+[ ] Activity in one open CBT tab keeps the same user's other tabs active.
+[ ] Leaving all tabs inactive expires the session and returns to login.
+[ ] Manual sign-out and change-password flows still work.
+
+WEEKLY PARENT REPORT SHARING
+[ ] Generate reports for a selected week and class.
+[ ] Confirm only published/graded scores are disclosed; pending marks remain labelled.
+[ ] Confirm the saved parent WhatsApp number is displayed for each child.
+[ ] Confirm Copy number copies the saved number.
+[ ] On a supported phone, Share PDF opens the native share menu with the flattened PDF.
+[ ] Select WhatsApp, verify the correct saved parent conversation, and press Send.
+[ ] On an unsupported browser/device, confirm secure upload and WhatsApp download-link fallback.
+[ ] Open the signed link on a separate device and confirm PDF download.
+[ ] Confirm PDF tables, borders and grade colours are preserved.
+[ ] Confirm Download PDF and Print report still work.
+[ ] Confirm the link expires after 30 days and does not expose a public bucket.
+
+REGRESSION
+[ ] Admin dashboard loads and existing account/class/subject/assignment tools work.
+[ ] Teacher dashboard loads and existing exam, question bank, score sheet and analysis tools work.
+[ ] Student dashboard loads and existing exam/submission/report-card tools work.
+[ ] Existing exams, questions, submissions and marks remain present.
+
+DATABASE
+[ ] Run SQL 019 once in the CBT Supabase project if not already applied.
+[ ] Do not rerun SQL 016, 017 or 018 if already applied.
+[ ] Do not run CBT SQL in the separate Virtual Classroom project.

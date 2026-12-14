@@ -1,0 +1,22 @@
+TEACHER PROVISIONAL AND FINAL RESULT UPDATE
+
+What changed
+- When a teacher opens a submitted script for marking, the dialog now calculates and displays an objective-only provisional result automatically.
+- It shows objective score, percentage, correct answers, wrong answers, unanswered questions, and the number of theory questions still awaiting marking.
+- Missing objective answer keys are reported separately and excluded from the provisional score denominator, so they do not unfairly lower a student's score.
+- The provisional result is clearly labelled “PROVISIONAL RESULT — NOT FINAL”.
+- The existing Save marks and publish result workflow remains responsible for calculating and publishing the final result after teacher marking.
+
+Important
+- No database schema or SQL change is required.
+- Do not rerun SQL 020 or any earlier SQL for this interface update.
+- Student result visibility and the existing result publication controls are unchanged.
+- This update is for the Genii-Smart Academy CBT app only. It does not change the Virtual Classroom project.
+
+Teacher test
+1. Publish the updated CBT site.
+2. Sign in as a teacher and open Mark scripts.
+3. Open a submitted exam that contains objective questions (and, if applicable, theory questions).
+4. Confirm the provisional objective score and correct/wrong/unanswered counts appear before entering any marks.
+5. Mark the theory questions and save/publish.
+6. Confirm the final result includes the teacher's marks and is published through the existing workflow.

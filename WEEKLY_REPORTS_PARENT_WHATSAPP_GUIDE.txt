@@ -1,20 +1,31 @@
-GENII-SMART ACADEMY CBT — WEEKLY REPORTS
+GENII-SMART ACADEMY CBT — WEEKLY PARENT REPORT WORKFLOW
 
-Teacher score sheets
-- Open Teacher Dashboard > Your examinations.
-- Select Generate score sheet beside an exam.
-- The sheet includes all active students assigned to that subject, including students who did not attempt it.
-- Positions and class statistics use graded attempts only. Print or save as PDF.
+- Admin generates the selected week's reports for all active students (leave Class = All classes).
+- Each student's report is generated as a flattened, image-based PDF. The table and grade colours are preserved.
+- The same PDF is saved in that student's private CBT account and appears under My Weekly Report Cards > Official PDF reports published by the school.
+- Students can download their own saved official PDF from their dashboard. A separate weekly report summary is also displayed there.
+- For each student with a saved parent WhatsApp number, admin can choose “Send short WhatsApp PDF link”. WhatsApp opens with a short HTTPS /r/CODE link that opens the PDF without requiring a student login.
+- Parent links resolve to private Storage signed URLs and expire after 30 days. Anyone who receives or forwards the short link can access that specific PDF until expiry. Students can continue to retrieve the report from their authenticated dashboard.
+- “Share PDF attachment” uses the device share menu where supported. On a Windows laptop/WhatsApp Web, the PDF is downloaded and the parent chat is opened; the admin must manually attach it using paperclip > Document > select PDF > Send.
+- “Download PDF” is available whether or not a parent phone number is saved.
 
-Administrator weekly reports
-- Open Administrator Dashboard > Weekly student report cards for parents.
-- Select week start/end and optionally a class, then generate.
-- Add each child's parent/guardian name and WhatsApp number in international digits (e.g. 2348012345678). The same number can be entered for siblings. Save contacts.
-- Print each report to PDF. Open the WhatsApp message link and attach that child's PDF manually.
-- Reports include all submissions in the chosen week. Marks/percentages are disclosed only after grading and publication; pending results are labelled.
+DATABASE STATUS
+- SQL 020 has already been run successfully in the Genii-Smart Academy CBT Supabase project, as confirmed by the school administrator. DO NOT run it again for this package.
+- No new SQL migration is required for this frontend update. Keep existing SQL 019 and SQL 020 changes in place.
+- Never run these CBT SQL files in the separate Virtual Classroom project.
 
-IMPORTANT WHATSAPP LIMITATION
-This version uses click-to-chat (wa.me) and manual PDF attachment. It does not automatically send messages or attachments. Fully automatic delivery requires WhatsApp Business Platform approval, an approved message template, secure server-side credentials and a Supabase Edge Function.
+DEPLOYMENT
+- Keep the existing CBT Supabase URL and publishable key in supabase.js; do not replace them with another project's credentials or add a service-role key.
+- Publish the complete CBT folder to the existing Netlify site. The _redirects file enables the short /r/* route.
+- Users will need to sign in again after this update because auth sessions are now tab-scoped.
 
-DATABASE INSTALLATION
-Run 016_weekly_parent_reports.sql once in the CBT Supabase SQL Editor. This creates only the parent contact table and admin-only RLS policy. Do not run this in the separate Virtual Classroom project.
+TEST
+1. Admin generates a week with Class = All classes and confirms each report is saved.
+2. Download PDF and confirm it opens with the complete report, not a blank page.
+3. Send a short link to a parent with a saved WhatsApp number. Review the prefilled WhatsApp message and press Send.
+4. Open the short link in an incognito browser and confirm the parent page shows the correct student and a PDF download.
+5. A student signs in and sees only their own official PDF and weekly summary; click Download official PDF report.
+6. Test Share PDF attachment separately. On unsupported laptop browsers, attach the downloaded PDF manually in WhatsApp Web.
+7. Close the student browser tab, open the CBT URL in a new tab, and confirm login is required. Also test the 10-minute inactivity logout.
+
+The parent link is a bearer link, not a login. Do not post it publicly. The app cannot confirm whether a WhatsApp message was sent, delivered, or read.

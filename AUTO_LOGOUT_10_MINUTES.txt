@@ -8,7 +8,7 @@ signed out after 10 consecutive minutes without meaningful interaction.
 
 ACTIVITY THAT RESETS THE TIMER
 ------------------------------
-- Mouse click / pointer press
+- Mouse movement (meaningful movement), click / pointer press
 - Keyboard activity
 - Touch interaction
 - Scrolling / mouse-wheel interaction
@@ -16,8 +16,7 @@ ACTIVITY THAT RESETS THE TIMER
 
 MULTI-TAB BEHAVIOUR
 -------------------
-Activity is shared between open CBT tabs in the same browser profile. Activity
-in one tab therefore keeps the user's other open CBT tabs active. If the user
+Only real user interaction resets the timer. Returning to a tab or window does not reset it; it triggers an immediate expiry check. Activity is shared between open CBT tabs in the same browser profile. If the user
 is inactive in all tabs for 10 minutes, the local Supabase session is signed out.
 
 USER EXPERIENCE
