@@ -173,14 +173,17 @@ BEGIN
     ), filled AS (
       SELECT id FROM preferred
       UNION ALL
-      SELECT q.id
-      FROM public.exam_questions eq JOIN public.questions q ON q.id = eq.question_id
-      WHERE eq.exam_id = p_exam_id
-        AND q.question_type IN ('mcq', 'fill_gap')
-        AND COALESCE(q.is_active, true) = true
-        AND q.id NOT IN (SELECT id FROM preferred)
-      ORDER BY random()
-      LIMIT GREATEST(v_required - (SELECT count(*) FROM preferred), 0)
+      SELECT candidates.id
+      FROM (
+        SELECT q.id
+        FROM public.exam_questions eq JOIN public.questions q ON q.id = eq.question_id
+        WHERE eq.exam_id = p_exam_id
+          AND q.question_type IN ('mcq', 'fill_gap')
+          AND COALESCE(q.is_active, true) = true
+          AND q.id NOT IN (SELECT id FROM preferred)
+        ORDER BY random()
+        LIMIT GREATEST(v_required - (SELECT count(*) FROM preferred), 0)
+      ) AS candidates
     )
     SELECT COALESCE(jsonb_agg(to_jsonb(chosen.id) ORDER BY random()), '[]'::jsonb)
       INTO v_order FROM filled AS chosen;
