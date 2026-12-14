@@ -1,0 +1,16 @@
+GENII-SMART ACADEMY CBT — LIVE EXAM AND TEACHER EXAM CREATION PATCH
+
+Changes in this patch:
+1. Security events (tab hidden, window blur, fullscreen exit, restricted actions) are still logged, but reaching three events no longer automatically submits a student's exam.
+2. The attempt timer now recalculates from the saved server-issued submissions.deadline_at each second rather than decrementing a local counter. This avoids timer drift and does not hard-code any duration.
+3. Teacher-created exams may have class_id NULL, matching the subject-only assignment workflow. Migration 021 drops the NOT NULL requirement on exams.class_id.
+4. start_student_exam now validates the student's assigned subject without requiring the student's class to match the exam class. Existing class_id values on older exams are retained.
+
+IMPORTANT DEPLOYMENT:
+- Apply 021_subject_based_exam_creation_and_eligibility_fix.sql in the CBT Supabase SQL Editor before publishing the updated site files.
+- Publish the updated HTML/JS files to the existing CBT site.
+- Do not apply this migration to the separate Virtual Classroom Supabase project.
+- Existing attempts keep their original deadline_at; this patch does not extend or reset an active attempt.
+- Exam duration remains editable per exam. No permanent 75-minute setting is introduced.
+
+QA performed locally: JavaScript syntax parsing and SQL text consistency checks. A live Supabase integration test cannot be performed without access to the school's database.

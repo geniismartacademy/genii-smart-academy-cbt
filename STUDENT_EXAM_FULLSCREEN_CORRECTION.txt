@@ -1,0 +1,17 @@
+GENII-SMART ACADEMY CBT — STUDENT EXAM ACCESS CORRECTION
+
+This update makes full-screen mode optional for students.
+- Students can start and resume exams without requesting browser full-screen permission.
+- Leaving the tab, switching apps, losing browser focus, or exiting full-screen does not record a security violation and does not end the exam.
+- The exam timer still uses the server-issued submissions.deadline_at value.
+- Automatic submission still occurs at the configured deadline, and manual submission remains available.
+- Existing automatic answer saving, offline local answer cache, server synchronisation, question selection, and teacher/admin features are unchanged.
+- No exam duration is hard-coded. The duration configured for each exam remains in effect.
+
+DEPLOYMENT
+1. Replace the files on the existing Genii-Smart Academy CBT site with the contents of this ZIP (publish the repository/site files as usual).
+2. No new SQL migration is required for this browser full-screen correction.
+3. Do not apply any CBT files or SQL to the separate Virtual Classroom project.
+
+IMPORTANT DIAGNOSTIC NOTE
+The browser countdown is based on the database-created submissions.deadline_at. The supplied project files show that the deadline is created by an existing database trigger, but do not include that trigger's creation SQL. This update deliberately does not guess at or overwrite that database logic. If a newly started attempt still shows TIME UP immediately after this browser correction, inspect that attempt's started_at, deadline_at, and its exam's duration_minutes in the CBT Supabase database; the server-created deadline may be incorrect. Existing attempts retain their original deadline and are not extended by this update.

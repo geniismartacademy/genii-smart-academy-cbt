@@ -1,0 +1,16 @@
+GENII-SMART ACADEMY CBT — EXAM DUPLICATION / RETAKE UPDATE
+
+Teacher dashboard update:
+- Added “Duplicate for retake” to each examination in the teacher's examination list.
+- The duplicate copies the original exam settings and linked question pool into a NEW examination record.
+- The new copy is published immediately and has no inherited start/end dates, so expired scheduling on the original does not block the retake.
+- Students who already attempted the original can take the new copy because it has a new examination ID and therefore a separate attempt record.
+- Original student submissions, answers, scores and marks are not changed.
+- Existing “Reactivate” continues to republish the SAME examination. Students who already attempted that same exam remain blocked from starting another attempt; use “Duplicate for retake” for them.
+- The teacher is asked to confirm before creating the retake copy. If copying its question links fails, the incomplete copy is deleted.
+
+DATABASE:
+No new SQL migration is required for this feature. It uses the existing exams, exam_questions and submissions tables and the existing start_student_exam RPC. Keep the previously deployed SQL 022 flexible difficulty migration in place.
+
+TESTING:
+JavaScript syntax check passed. A live Supabase end-to-end test requires the school's connected project and teacher/student accounts.

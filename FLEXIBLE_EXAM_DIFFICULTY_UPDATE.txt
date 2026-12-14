@@ -1,0 +1,14 @@
+GENII-SMART ACADEMY CBT — FLEXIBLE EXAM DIFFICULTY UPDATE
+
+Teacher dashboard:
+- The 30/40/30 objective difficulty mix remains the recommended target.
+- If the selected question pool is short in one or more difficulty levels, the teacher sees a clear warning showing the shortfall.
+- The teacher can cancel or confirm and publish anyway.
+
+Student exam delivery:
+- Apply 022_flexible_exam_difficulty_selection.sql in the Supabase SQL Editor.
+- The RPC first selects as many questions as possible from the requested difficulty levels, then fills any remaining places randomly from other active MCQ/fill-in-the-gap questions in that exam's selected pool.
+- The requested total number of questions is still enforced. The exam cannot start if the pool has fewer active objective questions than the requested total.
+- No fixed exam duration is introduced.
+
+Deploy the updated site files after applying the SQL migration.
