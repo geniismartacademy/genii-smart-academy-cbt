@@ -8,7 +8,7 @@ What was changed:
 What was preserved:
 - Existing Supabase project URL and publishable key in supabase.js were not changed.
 - No database tables, policies, RPCs or SQL migrations were changed or added.
-- Existing exam expiry display, weekly reports, score sheets, parent contact features, teacher answer review and disabled automatic inactivity logout were retained.
+- Existing exam expiry display, weekly reports, score sheets, parent contact features, teacher answer review and 10-minute inactivity logout were retained.
 
 Validation:
 - JavaScript syntax checks passed for supabase.js, shared.js, and inline scripts in index.html.
