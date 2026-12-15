@@ -9,18 +9,7 @@ try {
   if (!window.supabase || typeof window.supabase.createClient !== 'function') {
     throw new Error('The Supabase JavaScript library did not load. Check your internet connection or CDN access, then refresh this page.');
   }
-  // Remove the old localStorage token from earlier CBT releases. New logins are
-  // kept in this browser tab only, so closing the tab requires signing in again.
-  try { localStorage.removeItem('sb-loeckvakxiylypvjpirj-auth-token'); } catch (e) {}
-  dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: {
-      storage: window.sessionStorage,
-      storageKey: 'genii-cbt-tab-auth',
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
-    }
-  });
+  dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   window.dbClient = dbClient;
 } catch (error) {
   window.__SUPABASE_INIT_ERROR__ = error;
