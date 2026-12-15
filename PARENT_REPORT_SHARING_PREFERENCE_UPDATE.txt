@@ -8,3 +8,9 @@ PARENT WEEKLY REPORT DELIVERY — CURRENT BEHAVIOUR
 6. Download PDF and Print report remain available.
 
 The short link is a bearer link: anyone with the link can open that student's report until it expires. The WhatsApp message is prefilled; the admin must press Send.
+
+UPDATE: PARENT REPORT IMAGE-PAGE FALLBACK
+- Run 025_parent_report_image_pages_fallback.sql after SQL 020 in the CBT Supabase project.
+- The weekly report generator now saves both the official PDF and flattened JPEG page images.
+- The parent-report page displays the JPEG pages directly, which avoids relying on PDF preview support in WhatsApp/in-app browsers. Parents can still open/download the PDF or print the displayed report.
+- Regenerate the weekly reports after deploying the updated app and running SQL 025 so image pages are created for each parent link.

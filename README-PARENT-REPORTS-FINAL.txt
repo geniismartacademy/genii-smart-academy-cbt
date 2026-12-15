@@ -25,3 +25,7 @@ LIMITATIONS
 - The short link is a bearer link: anyone who receives it can open that report until it expires. Share privately.
 - Flattening discourages ordinary text editing and preserves appearance, but no PDF or image can be guaranteed impossible to alter.
 - WhatsApp opened/clicked does not prove that a message was sent, delivered or read.
+
+
+PARENT REPORT DISPLAY FALLBACK (SQL 025)
+After deploying the image-page update, run 025_parent_report_image_pages_fallback.sql after SQL 020. Regenerate weekly reports so each parent report receives flattened JPEG page images. The parent page displays these images directly and retains the PDF open/download option.

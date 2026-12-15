@@ -10,6 +10,6 @@ passwordToggle.addEventListener('click',()=>{
   passwordToggle.setAttribute('aria-pressed',String(reveal));
   passwordInput.focus();
 });
-if(new URLSearchParams(location.search).get('reason')==='idle')msg('loginMsg','You were automatically signed out after 10 minutes of inactivity. Please sign in again.');
+if(new URLSearchParams(location.search).get('reason')==='idle')msg('loginMsg','Your session ended. Please sign in again.');
 $('login').onsubmit=async e=>{e.preventDefault();msg('loginMsg','Signing in…');try{if(!dbClient)throw new Error(window.__SUPABASE_INIT_ERROR__?.message||'The CBT connection could not start. Please refresh the page and check your internet connection.');const id=$('loginId').value.trim().toLowerCase();const email=id.includes('@')?id:`${id}@cbt-login.example.com`;const {error}=await dbClient.auth.signInWithPassword({email,password:$('password').value});if(error)throw error;const p=await currentProfile();if(!p)throw new Error('No profile is linked to this account. Contact your administrator.');await recordSchoolActivity('login');location.href=({admin:'admin_dashboard.html',teacher:'teacher_dashboard.html',student:'student_dashboard.html'})[p.role];}catch(x){msg('loginMsg',x.message,true);}};
 </script></body></html>

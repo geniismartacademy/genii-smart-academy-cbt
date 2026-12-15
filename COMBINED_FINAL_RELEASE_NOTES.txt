@@ -2,7 +2,7 @@ GENII-SMART ACADEMY CBT — COMBINED FINAL UPDATE
 
 This package is based on the latest CBT source ZIP supplied by the school and combines:
 - The existing CBT corrections and features already present in that source package, including Admin/Teacher/Student dashboards, question-bank management, teacher score sheets and question analysis, report cards, weekly reports, parent contacts, exam security monitoring, password preview, and existing SQL migrations.
-- A stricter 10-minute inactivity monitor for Admin, Teacher and Student. Genuine user interactions reset the timer; focus/visibility changes only check expiry. Activity is shared across tabs. A warning appears at 9 minutes. Automatic sign-out uses local Supabase sign-out and redirects to login.
+- Automatic inactivity sign-out is disabled for Admin, Teacher and Student. Supabase auto-refresh remains enabled; users sign out manually.
 - Flattened weekly parent-report PDFs with preserved table/grade colours, native device sharing, saved parent-number display/copy, and private Supabase Storage download-link fallback through WhatsApp.
 
 IMPORTANT DATABASE NOTE

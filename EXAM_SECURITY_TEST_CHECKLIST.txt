@@ -34,11 +34,12 @@ Before live use, install 018_exam_security_monitoring.sql and deploy the website
 - Confirm the student's name, exam, counted violations and event timestamps appear.
 - Sign in as Admin and confirm school-wide security events appear.
 
-7. Inactivity logout
-- Sign in as Admin, Teacher and Student separately.
-- Leave the CBT untouched; confirm a warning appears at about 9 minutes and sign-out occurs after 10 minutes.
-- Move the mouse or interact after the warning; confirm the warning clears and the timer restarts.
-- Open two tabs for the same account; activity in one tab should keep the other tab's session active.
-- Switch accounts in a browser profile and confirm activity timestamps are scoped to the signed-in user.
+7. Session and interrupted-exam continuity
+- Leave Admin, Teacher and Student accounts idle for more than 60 minutes; confirm automatic sign-out does not occur.
+- Confirm manual Sign out still works.
+- During a student exam, answer questions and move to a later question, then use Sign out.
+- Sign back in on the same device and resume the in-progress attempt; confirm saved answers and the last viewed question are restored.
+- Confirm the attempt remains in_progress and has not been submitted by sign-out.
+- Confirm the configured exam deadline continues to apply and is not paused by sign-out.
 
 IMPORTANT: Browser security signals are deterrents and audit records, not conclusive proof of misconduct. Three-violation auto-submit requires internet connectivity and successful server confirmation. Test before a live examination.

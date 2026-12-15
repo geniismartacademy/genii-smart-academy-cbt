@@ -17,12 +17,14 @@
 <section class="card dashboard-section" id="admin-delivery-history"><div class="row"><h2>Parent WhatsApp Report History</h2><button class="secondary" type="button" id="deliveryHistoryRefresh">Refresh history</button></div><p class="muted">This records when an administrator opened a parent's WhatsApp click-to-chat link. It cannot confirm that the parent received or read the message, or that Send was pressed.</p><div id="parentDeliveryHistory">Loading history…</div></section>
 <section class="card dashboard-section" id="admin-help-downloads"><h2>Help &amp; Downloads</h2><p class="muted">Download the CBT user guide and question templates whenever you need them.</p><div class="grid"><div><h3>User instruction guide</h3><p><a href="assets/downloads/cbt_user_instruction_guide.pdf" download>Download CBT User Guide (PDF)</a></p></div><div><h3>MCQ question template</h3><p><a href="assets/downloads/mcq_question_template.docx" download>Word</a> · <a href="assets/downloads/mcq_question_template.xlsx" download>Excel</a> · <a href="assets/downloads/mcq_question_template.pdf" download>PDF</a></p></div><div><h3>Fill-in-the-Gap question template</h3><p><a href="assets/downloads/fill_gap_question_template.docx" download>Word</a> · <a href="assets/downloads/fill_gap_question_template.xlsx" download>Excel</a> · <a href="assets/downloads/fill_gap_question_template.pdf" download>PDF</a></p></div><div><h3>Theory question template</h3><p><a href="assets/downloads/theory_question_template.docx" download>Word</a> · <a href="assets/downloads/theory_question_template.xlsx" download>Excel</a> · <a href="assets/downloads/theory_question_template.pdf" download>PDF</a></p></div></div><p class="muted">For bulk upload, keep the Excel column headings unchanged and check the preview before importing.</p></section></main><script>
 let me,profiles=[],classes=[],subjects=[];
-async function init(){me=await requireRole('admin');if(!me)return;$('welcome').textContent='Welcome, '+me.full_name+' — Genii-Smart Academy';await refresh();await loadMonitoring();await loadSecurityActivity();await loadSchoolActivity();$('securityRefresh').onclick=loadSecurityActivity;$('activityRefresh').onclick=loadSchoolActivity;['activitySearch','activityDate'].forEach(id=>$(id).addEventListener('input',renderSchoolActivity));['activityRole','activityAction'].forEach(id=>$(id).addEventListener('change',renderSchoolActivity));await loadAcademicCalendar();$('sessionForm').onsubmit=createAcademicSession;$('termForm').onsubmit=createAcademicTerm;$('promoteBtn').onclick=promoteStudents;$('bulkAccountsBtn').onclick=bulkRegisterAccounts;$('reportRefresh').onclick=loadAcademicReports;$('reportClass').onchange=renderAcademicReports;$('reportExam').onchange=renderAcademicReports;$('reportTerm').onchange=renderAcademicReports;$('exportResultsBtn').onclick=exportAcademicResults;$('printReportsBtn').onclick=printAcademicReports;await loadPromotionHistory();await loadAcademicReports();await initWeeklyReports();await initAdminTimetable();await loadParentDeliveryHistory();$('deliveryHistoryRefresh').onclick=loadParentDeliveryHistory;}
+async function init(){me=await requireRole('admin');if(!me)return;$('welcome').textContent='Welcome, '+me.full_name+' — Genii-Smart Academy';await refresh();await loadAcademicCalendar();$('teacherMonitor').textContent='Open Progress to load monitoring details.';$('studentMonitor').textContent='Open Progress to load monitoring details.';$('securityActivity').textContent='Open Security to load recent events.';$('schoolActivity').textContent='Open Activity to load the audit history.';$('promotionHistory').textContent='Open Promotion to load history.';$('reportTable').textContent='Open Reports & Rankings to load results.';$('weeklyParentContacts').textContent='Open Weekly Parent Reports to load parent contacts.';$('adminTimetableRows').textContent='Open Examination Timetable to load schedules.';$('parentDeliveryHistory').textContent='Open Parent Delivery History to load records.';bindAdminLazySections();$('securityRefresh').onclick=loadSecurityActivity;$('activityRefresh').onclick=loadSchoolActivity;['activitySearch','activityDate'].forEach(id=>$(id).addEventListener('input',renderSchoolActivity));['activityRole','activityAction'].forEach(id=>$(id).addEventListener('change',renderSchoolActivity));$('sessionForm').onsubmit=createAcademicSession;$('termForm').onsubmit=createAcademicTerm;$('promoteBtn').onclick=promoteStudents;$('bulkAccountsBtn').onclick=bulkRegisterAccounts;$('reportRefresh').onclick=loadAcademicReports;$('reportClass').onchange=renderAcademicReports;$('reportExam').onchange=renderAcademicReports;$('reportTerm').onchange=renderAcademicReports;$('exportResultsBtn').onclick=exportAcademicResults;$('printReportsBtn').onclick=printAcademicReports;$('deliveryHistoryRefresh').onclick=loadParentDeliveryHistory;} 
+const adminLazyLoaded=new Set();
+function bindAdminLazySections(){const loaders={'#admin-monitoring':loadMonitoring,'#admin-security':loadSecurityActivity,'#admin-activity':loadSchoolActivity,'#admin-promotion':loadPromotionHistory,'#admin-reports':loadAcademicReports,'#admin-weekly-reports':initWeeklyReports,'#admin-timetable':initAdminTimetable,'#admin-delivery-history':loadParentDeliveryHistory};document.querySelectorAll('#dashboardSidebar a[href]').forEach(a=>a.addEventListener('click',()=>{const key=a.getAttribute('href'),fn=loaders[key];if(!fn||adminLazyLoaded.has(key))return;adminLazyLoaded.add(key);Promise.resolve(fn()).catch(e=>{adminLazyLoaded.delete(key);console.warn('Admin section load:',e);});}));if(location.hash&&loaders[location.hash]){const key=location.hash;adminLazyLoaded.add(key);Promise.resolve(loaders[key]()).catch(()=>adminLazyLoaded.delete(key));}}
 
 async function refresh(){
  const [c,s,p]=await Promise.all([
-  dbClient.from('classes').select('*').order('class_name'),
-  dbClient.from('subjects').select('*').order('subject_name'),
+  dbClient.from('classes').select('id,class_name,description,is_active').order('class_name'),
+  dbClient.from('subjects').select('id,subject_name,description,is_active').order('subject_name'),
   dbClient.from('profiles').select('id,login_id,full_name,role,class_id,is_active,must_change_password').order('full_name')
  ]);
  for(const x of [c,s,p])if(x.error)throw x.error;
@@ -301,12 +303,18 @@ async function generateWeeklyReports(){
 function makeParentReportCode(){
  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const bytes=new Uint8Array(12);crypto.getRandomValues(bytes);return Array.from(bytes,b=>alphabet[b%alphabet.length]).join('');
 }
+async function createWeeklyReportImagePageBlobs(index){
+ const rows=weeklyReportPdfRows(index);if(!rows.length)rows.push({empty:true,cells:['No examinations attempted during this week.'],grade:'Pending',color:'#475569'});
+ const pageSize=6,pages=[];for(let i=0;i<rows.length;i+=pageSize)pages.push(rows.slice(i,i+pageSize));
+ const blobs=[];for(let i=0;i<pages.length;i++){const image=await svgToJpeg(weeklyReportSvgPage(index,pages[i],i+1,pages.length));blobs.push(new Blob([image.bytes],{type:'image/jpeg'}));}
+ return blobs;
+}
 async function saveWeeklyReportToStudentAccount(index){
  const report=weeklyReportCache[index],student=report?.student;
  if(!student?.id)throw new Error('Student details are missing.');
  const start=$('weeklyStart').value,end=$('weeklyEnd').value;
- const blob=await createWeeklyReportPdfBlob(index);
- const {data:existing,error:existingError}=await dbClient.from('student_weekly_reports').select('storage_path').eq('student_id',student.id).eq('week_start',start).eq('week_end',end).maybeSingle();
+ const [blob,imageBlobs]=await Promise.all([createWeeklyReportPdfBlob(index),createWeeklyReportImagePageBlobs(index)]);
+ const {data:existing,error:existingError}=await dbClient.from('student_weekly_reports').select('id,storage_path').eq('student_id',student.id).eq('week_start',start).eq('week_end',end).maybeSingle();
  if(existingError)throw new Error('Could not check the existing report record: '+existingError.message+' Run SQL 020 in the CBT Supabase project.');
  const path=existing?.storage_path||`${student.id}/${crypto.randomUUID()}.pdf`;
  const {error:uploadError}=await dbClient.storage.from('parent-report-pdfs').upload(path,blob,{upsert:true,contentType:'application/pdf',cacheControl:'3600'});
@@ -315,9 +323,25 @@ async function saveWeeklyReportToStudentAccount(index){
  const {data:signed,error:signedError}=await dbClient.storage.from('parent-report-pdfs').createSignedUrl(path,2592000,{download:filename});
  if(signedError||!signed?.signedUrl)throw new Error('The PDF was saved but its 30-day parent link could not be created: '+(signedError?.message||'No signed URL returned.'));
  const code=makeParentReportCode();
- const row={student_id:student.id,week_start:start,week_end:end,storage_path:path,signed_url:signed.signedUrl,short_code:code,generated_by:me.id,generated_at:new Date().toISOString(),expires_at:new Date(Date.now()+30*86400000).toISOString()};
+ const expiry=new Date(Date.now()+30*86400000).toISOString();
+ const row={student_id:student.id,week_start:start,week_end:end,storage_path:path,signed_url:signed.signedUrl,short_code:code,generated_by:me.id,generated_at:new Date().toISOString(),expires_at:expiry};
  const {data,error}=await dbClient.from('student_weekly_reports').upsert(row,{onConflict:'student_id,week_start,week_end'}).select('id,student_id,week_start,week_end,storage_path,short_code,expires_at').single();
  if(error)throw new Error('PDF uploaded but report record could not be saved: '+error.message);
+ // Upload each report page as a flattened JPEG. Parents can view the pages even when
+ // their WhatsApp in-app browser cannot display an embedded PDF.
+ const {error:clearError}=await dbClient.from('student_weekly_report_images').delete().eq('report_id',data.id);
+ if(clearError)throw new Error('The PDF was saved, but old report image pages could not be refreshed. Run SQL 025: '+clearError.message);
+ const imageRows=[];
+ for(let i=0;i<imageBlobs.length;i++){
+  const imagePath=`${student.id}/${data.id}/page-${String(i+1).padStart(2,'0')}.jpg`;
+  const {error:imageUploadError}=await dbClient.storage.from('parent-report-pdfs').upload(imagePath,imageBlobs[i],{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
+  if(imageUploadError)throw new Error('The PDF was saved, but report image page '+(i+1)+' could not be uploaded. Run SQL 025: '+imageUploadError.message);
+  const {data:imageSigned,error:imageSignedError}=await dbClient.storage.from('parent-report-pdfs').createSignedUrl(imagePath,2592000);
+  if(imageSignedError||!imageSigned?.signedUrl)throw new Error('The report image page '+(i+1)+' was saved but its secure viewing link could not be created: '+(imageSignedError?.message||'No signed URL returned.'));
+  imageRows.push({report_id:data.id,page_number:i+1,storage_path:imagePath,signed_url:imageSigned.signedUrl});
+ }
+ const {error:imagesRowError}=await dbClient.from('student_weekly_report_images').insert(imageRows);
+ if(imagesRowError)throw new Error('The report pages were uploaded but their index could not be saved. Run SQL 025: '+imagesRowError.message);
  return data;
 }
 function shortParentReportUrl(savedReport){
@@ -551,5 +575,37 @@ init().catch(e=>alert(e.message));
  const links=[...nav.querySelectorAll('a')];
  const activate=()=>{const id=location.hash;links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')===id));};
  window.addEventListener('hashchange',activate);if(location.hash)activate();else links[0]?.classList.add('active');
+})();
+</script><script>
+(()=>{
+ const excluded=new Set(['home','examPanel']);
+ const addToggle=(heading,body,id)=>{
+  if(!heading||!body||body.dataset.collapseReady==='true')return;
+  body.classList.add('dashboard-section-content');
+  body.id='section-content-'+id;
+  const button=document.createElement('button');
+  button.type='button';button.className='section-collapse-toggle';button.textContent='Collapse';
+  button.setAttribute('aria-expanded','true');button.setAttribute('aria-controls',body.id);
+  button.addEventListener('click',()=>{const expanded=button.getAttribute('aria-expanded')==='true';button.setAttribute('aria-expanded',String(!expanded));body.hidden=expanded;button.textContent=expanded?'Expand':'Collapse';});
+  heading.appendChild(button);body.dataset.collapseReady='true';
+ };
+ document.querySelectorAll('section.dashboard-section, #expiredExams').forEach((section,index)=>{
+  if(excluded.has(section.id)||section.dataset.contentCollapseReady==='true')return;
+  const heading=section.querySelector(':scope > h2, :scope > .row h2');
+  if(!heading)return;
+  const headerBlock=heading.parentElement===section?heading:(heading.parentElement?.parentElement===section?heading.parentElement:null);
+  if(!headerBlock)return;
+  const body=document.createElement('div');body.className='dashboard-section-content';body.id='section-content-'+(section.id||index);
+  [...section.childNodes].forEach(node=>{if(node!==headerBlock)body.appendChild(node);});
+  section.appendChild(body);
+  const button=document.createElement('button');button.type='button';button.className='section-collapse-toggle';button.textContent='Collapse';button.setAttribute('aria-expanded','true');button.setAttribute('aria-controls',body.id);
+  button.addEventListener('click',()=>{const expanded=button.getAttribute('aria-expanded')==='true';button.setAttribute('aria-expanded',String(!expanded));body.hidden=expanded;button.textContent=expanded?'Expand':'Collapse';});
+  heading.appendChild(button);section.dataset.contentCollapseReady='true';
+ });
+ const home=document.getElementById('home');
+ if(home){
+  addToggle(home.querySelector(':scope > h2'),home.querySelector(':scope > #examList'),'student-current-exams');
+  addToggle(home.querySelector('#student-results'),home.querySelector('#results'),'student-results');
+ }
 })();
 </script></body></html>

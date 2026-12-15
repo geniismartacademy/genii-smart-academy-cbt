@@ -1,14 +1,11 @@
 GENII-SMART ACADEMY CBT — FINAL ACCEPTANCE CHECKLIST
 
-INACTIVITY LOGOUT
-[ ] Admin is signed out after 10 minutes without interaction.
-[ ] Teacher is signed out after 10 minutes without interaction.
-[ ] Student is signed out after 10 minutes without interaction.
-[ ] A warning appears at approximately 9 minutes.
-[ ] A click, key press, touch or scroll before expiry resets the inactivity timer.
-[ ] Switching away from and back to a tab does not falsely reset inactivity.
-[ ] Activity in one open CBT tab keeps the same user's other tabs active.
-[ ] Leaving all tabs inactive expires the session and returns to login.
+SESSION STABILITY
+[ ] Admin remains signed in after more than 60 minutes idle.
+[ ] Teacher remains signed in after more than 60 minutes idle.
+[ ] Student remains signed in after more than 60 minutes idle.
+[ ] Manual Sign out still works.
+[ ] An interrupted student exam resumes with saved answers and the last viewed question on the same device, without being submitted.
 [ ] Manual sign-out and change-password flows still work.
 
 WEEKLY PARENT REPORT SHARING

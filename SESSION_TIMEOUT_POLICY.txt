@@ -1,0 +1,38 @@
+GENII-SMART ACADEMY CBT — SESSION STABILITY POLICY
+=================================================
+
+SIGN-IN POLICY
+--------------
+Automatic inactivity sign-out is disabled for Admin, Teacher and Student
+accounts. A user remains signed in until they choose Sign out, the account is
+revoked/disabled, or the authentication provider rejects the session.
+Supabase autoRefreshToken remains enabled. Authentication credentials remain
+tab-scoped in sessionStorage; no auth token is moved to localStorage.
+
+STUDENT EXAM CONTINUITY
+-----------------------
+Student answers are cached locally as soon as they change and are sent to the
+server automatically shortly afterwards while online. Before manual sign-out,
+the page caches the attempt and waits for pending answer saves. On the same
+device, the last viewed question and locally cached answers are restored when
+the student resumes an in-progress attempt. The server-side attempt remains
+in_progress; sign-out does not submit it.
+
+If the device is offline, the latest answers remain in local browser storage
+and synchronise when connectivity returns. Clearing browser data or switching
+to another device can remove the local-only question position or any answers
+that had not yet reached the server.
+
+EXAM DEADLINE
+-------------
+The configured exam deadline remains authoritative. This change does not pause
+or extend the exam clock, and it does not prevent normal deadline enforcement.
+The deadline is separate from sign-in inactivity.
+
+DEPLOYMENT AND TESTING
+----------------------
+No SQL migration is required for these client-side changes. Test manual sign-out
+during an exam, sign back in on the same device, and confirm the in-progress
+attempt and saved answers resume without submission. Also test an idle session
+for longer than 60 minutes. Live Supabase and real-device testing is still
+required before school-wide use.

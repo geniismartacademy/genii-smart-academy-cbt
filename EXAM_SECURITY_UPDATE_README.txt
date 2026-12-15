@@ -7,7 +7,7 @@ WHAT THIS UPDATE ADDS
 - Warns the student after each recorded violation and automatically submits after 3 counted violations.
 - Shuffles selected question order (already performed by the secure database start function) and shuffles MCQ option display order per attempt while retaining each option's original answer label for accurate marking.
 - Teacher and Admin security dashboards can review recorded incidents; teacher view includes counted violation totals and timestamps.
-- Strengthens the 10-minute inactivity logout with a 9-minute warning, pointer movement detection, return-from-background checks and per-user cross-tab activity timestamps.
+- Disables automatic inactivity sign-out for all roles. Supabase auto-refresh remains enabled.
 
 DATABASE STEP — REQUIRED ONCE
 1. Back up the existing Supabase database first.

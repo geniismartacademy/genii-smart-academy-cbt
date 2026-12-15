@@ -1,0 +1,45 @@
+GENII-SMART ACADEMY CBT — CONSOLIDATED CORRECTION RELEASE
+
+This package is based on the latest full data-efficient/session-stability build, with the following corrections applied:
+
+1. NAVIGATION RESTORED
+   - Restores the original fully visible navigation links on Admin, Teacher and Student dashboards.
+   - Navigation menu items are not grouped into collapsible dropdowns.
+   - The mobile sidebar open/close button remains available on small screens.
+
+2. PAGE CONTENT SECTIONS
+   - Individual dashboard content sections have their own Collapse/Expand control.
+   - Collapsing one content section does not collapse navigation or other sections.
+   - Sections open by default. The active exam panel and current-exam home panel are not wrapped in a collapse control.
+
+3. TEACHER SUBJECT ORGANISATION
+   - Teacher subjects are sorted by the class prefix in each subject name, then by class level and subject name.
+   - Subject options are grouped with optgroup headings in manual question entry, bulk question upload, and exam creation.
+   - My Subjects is also grouped by class.
+   - This is a presentation-only change. It does not alter teacher assignments, subject IDs, questions or student enrolments.
+   - The question pool follows the selected, already sorted exam subject.
+
+4. SESSION STABILITY
+   - Automatic inactivity sign-out is disabled for Admin, Teacher and Student. Users sign out only when they choose Sign out or their authentication is otherwise revoked.
+   - Supabase automatic token refresh remains enabled.
+   - Student exams remain governed by their configured server-side deadline, not the sign-in inactivity policy.
+   - Before manual sign-out, the student page caches the active attempt and waits for pending answer saves when online.
+   - Supabase automatic token refresh remains enabled.
+   - Authentication storage remains tab-scoped in sessionStorage; only the last-activity timestamp is shared between same-origin tabs.
+
+5. DATA AND EXAM FEATURES
+   - Retains the data-efficiency changes, lazy-loaded teacher sections/question bank, local answer caching, current exam workflows, retake support and reporting features from the session-stability source package.
+   - SQL migrations 024 and 025 are included as files. Run them only if not already applied; do not rerun successful migrations unnecessarily.
+
+DATABASE
+- No new SQL migration is required for the navigation, page-section controls, teacher subject sorting or inactivity policy changes in this release.
+- Existing migrations 024/025 remain separate and should only be applied if still pending.
+
+QA LIMITS
+- Static JavaScript syntax, selector wiring, subject-ordering logic and ZIP integrity are checked in this release.
+- Live Supabase authentication, Edge Functions, student exam submission, parent report delivery and actual browser/device behaviour require testing against the school's live environment. They are not represented as live-tested here.
+
+NAVIGATION HOVER CONTRAST FOLLOW-UP
+- Sidebar navigation links now use fully opaque solid backgrounds and white text in normal, hover, focus, and active states.
+- Hover uses a solid blue background with a clear teal edge marker; it no longer relies on translucent rgba hover fills.
+- Applied centrally in styles.css for Admin, Teacher, and Student dashboards.

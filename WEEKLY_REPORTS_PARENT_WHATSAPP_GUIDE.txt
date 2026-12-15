@@ -26,6 +26,6 @@ TEST
 4. Open the short link in an incognito browser and confirm the parent page shows the correct student and a PDF download.
 5. A student signs in and sees only their own official PDF and weekly summary; click Download official PDF report.
 6. Test Share PDF attachment separately. On unsupported laptop browsers, attach the downloaded PDF manually in WhatsApp Web.
-7. Close the student browser tab, open the CBT URL in a new tab, and confirm login is required. Also test the 10-minute inactivity logout.
+7. Close the student browser tab, open the CBT URL in a new tab, and confirm login is required. Also confirm idle accounts remain signed in; manual sign-out still requires a fresh login.
 
 The parent link is a bearer link, not a login. Do not post it publicly. The app cannot confirm whether a WhatsApp message was sent, delivered, or read.

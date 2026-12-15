@@ -1,0 +1,23 @@
+GENII SMART ACADEMY CBT — DATA EFFICIENCY UPGRADE
+
+This release reduces avoidable data use without changing database schema or requiring a new SQL migration.
+
+CHANGES
+1. Teacher dashboard no longer downloads the entire question bank, exam list, scripts, timetable and security activity on first login. Large sections load only when opened.
+2. PDF.js, SheetJS (Excel/XLS), and Mammoth (DOCX) are no longer downloaded on every teacher login. The matching reader is downloaded only when the teacher chooses to parse that file type; CSV uses a small built-in parser and needs no extra library.
+3. The teacher question bank no longer re-fetches already-linked questions through the legacy subject-name query; that compatibility query now retrieves only rows with no subject_id.
+4. Admin monitoring, security activity, audit history, promotion history, academic reports, weekly parent-report contacts, timetable and parent-delivery history load only when the relevant section is opened.
+5. Admin class and subject lists request only the fields the dashboard uses.
+6. Student weekly PDF signed links are created only when the student clicks a report, rather than creating a signed URL for every report on dashboard startup. Student timetable and saved PDF list are deferred until opened.
+7. Student exam start/resume queries request only the exam/submission columns needed by the exam screen.
+8. Large handwritten script photos are resized to a maximum 1,800-pixel edge and JPEG-compressed where this reduces file size; PDFs and Word files are preserved unchanged.
+9. Student answer autosave waits 1.8 seconds after the latest edit (local device cache is still updated immediately), and writes the canonical answers_log JSON once rather than uploading the same answer JSON into both answers and answers_log columns. Pending saves are flushed when the student hides the exam tab, reconnects, manually saves, or submits.
+
+SAFETY NOTES
+- No exam duration, deadline, eligibility, retake, scoring, submission, or RLS policy was changed.
+- No SQL migration is required for this data-efficiency release.
+- The app still requires internet access for live Supabase authentication, exam delivery, synchronisation and final submission.
+- The browser's local answer cache is preserved; it is not a replacement for confirmed server saves. Students should wait for the save confirmation before closing the exam.
+
+VALIDATION
+Run the normal school test checklist before publishing: admin login, teacher question bank and exam creation, file import for PDF/DOCX/XLSX, student start/resume, autosave, offline/reconnect, submit, retake, marking, parent report and dashboard section navigation.

@@ -27,7 +27,7 @@ TEST AFTER DEPLOYMENT
 3. Admin: click Send short WhatsApp PDF link. Confirm WhatsApp opens with the short HTTPS `/r/CODE` link. Open the link in a private/incognito window and confirm the parent page shows the student's name and the PDF download.
 4. Student: sign in, open My Report Cards, confirm only that student's official report appears, and click Download official PDF report.
 5. Student: close the browser tab completely, open the CBT URL in a new tab, and confirm login is required.
-6. Leave a signed-in test account inactive for 10 minutes and confirm it is signed out.
+6. Leave a signed-in account idle for more than 60 minutes and confirm it remains signed in; manual Sign out should still work.
 
 LINK SECURITY
 - Parent links use a random 12-character code and expire after 30 days. Anyone who receives or forwards the link can access that specific report until expiry. Do not post report links publicly.

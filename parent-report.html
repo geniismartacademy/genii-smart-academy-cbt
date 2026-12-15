@@ -1,9 +1,14 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142b52"><title>Genii-Smart Academy | Parent Report</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script></head>
-<body><main class="wrap" style="max-width:900px"><section class="card" style="margin-top:32px"><h1>Genii-Smart Academy</h1><h2>Weekly Student Report</h2><p id="reportStatus" class="muted" role="status">Verifying your secure report link…</p><div id="reportDetails"></div><div id="reportActions"></div><div id="reportPreview" style="margin-top:18px"></div><p class="muted" style="margin-top:24px">This is an official Genii-Smart Academy CBT report. The link is time-limited and should only be shared with the student's parent or guardian.</p></section></main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142b52"><title>Genii-Smart Academy | Parent Report</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script>
+<style>
+.parent-report-page{max-width:1000px;margin:24px auto;padding:0 14px}.parent-report-shell{background:#fff;border:1px solid #d5dce8;border-radius:14px;padding:clamp(16px,3vw,28px);box-shadow:0 8px 28px rgba(20,43,82,.08)}.parent-report-pages{display:grid;gap:18px;margin-top:20px}.parent-report-pages img{display:block;width:100%;height:auto;border:1px solid #cbd5e1;border-radius:8px;background:#fff;user-select:none;-webkit-user-drag:none}.parent-report-page-label{font-size:12px;color:#64748b;text-align:right;margin-top:4px}.parent-report-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.parent-report-actions a,.parent-report-actions button{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:8px;border:1px solid #163b68;text-decoration:none;cursor:pointer}.parent-report-actions a{background:#163b68;color:white}.parent-report-actions button{background:#fff;color:#163b68}.parent-report-help{color:#64748b;font-size:13px}
+@media print{body{background:#fff!important}.parent-report-shell{border:0;box-shadow:none;padding:0}.parent-report-actions,.parent-report-help,.parent-report-footer{display:none!important}.parent-report-page{max-width:none;margin:0;padding:0}.parent-report-pages{gap:0}.parent-report-pages img{border:0;border-radius:0;page-break-after:always;break-after:page}}
+</style></head>
+<body><main class="parent-report-page"><section class="parent-report-shell"><h1>Genii-Smart Academy</h1><h2>Weekly Student Report</h2><p id="reportStatus" class="muted" role="status">Verifying your secure report link…</p><div id="reportDetails"></div><div id="reportActions" class="parent-report-actions"></div><div id="reportPreview" class="parent-report-pages"></div><p class="parent-report-help" id="reportHelp"></p><p class="muted parent-report-footer" style="margin-top:24px">This is an official Genii-Smart Academy CBT report. The link is time-limited and should only be shared with the student's parent or guardian.</p></section></main>
 <script>
 (async function(){
- const status=document.getElementById('reportStatus'),details=document.getElementById('reportDetails'),actions=document.getElementById('reportActions'),preview=document.getElementById('reportPreview');
+ const status=document.getElementById('reportStatus'),details=document.getElementById('reportDetails'),actions=document.getElementById('reportActions'),preview=document.getElementById('reportPreview'),help=document.getElementById('reportHelp');
+ const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  try{
   const code=new URLSearchParams(location.search).get('c');
   if(!code||!/^[A-HJ-NP-Z2-9]{12}$/.test(code))throw new Error('This report link is incomplete or invalid. Please ask the school to resend it.');
@@ -11,20 +16,22 @@
   const {data,error}=await dbClient.rpc('resolve_parent_weekly_report',{p_code:code});
   if(error)throw error;
   const report=Array.isArray(data)?data[0]:data;
-  if(!report?.signed_url||!report?.expires_at||new Date(report.expires_at).getTime()<=Date.now())throw new Error('This report link has expired or is no longer available. Please contact the school.');
-  const pdfUrl=report.signed_url;if(!pdfUrl||!/^https:\/\//i.test(pdfUrl))throw new Error('The PDF download could not be prepared. Please contact the school.');
+  if(!report?.expires_at||new Date(report.expires_at).getTime()<=Date.now())throw new Error('This report link has expired or is no longer available. Please contact the school.');
+  const pdfUrl=String(report.signed_url||'');
+  if(!/^https:\/\//i.test(pdfUrl))throw new Error('The report file could not be prepared. Please contact the school.');
   status.textContent='Your report is ready.';
-  const safeName=String(report.student_name||'Student').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  details.innerHTML=`<p><b>Student:</b> ${safeName}</p><p><b>Report week:</b> ${report.week_start} to ${report.week_end}</p><p><b>Available until:</b> ${new Date(report.expires_at).toLocaleDateString('en-NG')}</p>`;
-  const link=document.createElement('a');link.href=pdfUrl;link.className='button-link';link.setAttribute('download','');link.textContent='Download Weekly Report PDF';actions.appendChild(link);
-  const frame=document.createElement('iframe');
-  frame.src=pdfUrl+'#toolbar=1&navpanes=0&view=FitH';
-  frame.title='Weekly student report PDF';
-  frame.style.cssText='width:100%;height: min(85vh, 900px);min-height:620px;border:1px solid #d5dce8;border-radius:10px;background:#fff;';
-  frame.setAttribute('loading','eager');
-  preview.appendChild(frame);
-  const note=document.createElement('p');note.className='muted';note.textContent='If the PDF preview does not appear in your browser, use the Download Weekly Report PDF button above.';
-  preview.appendChild(note);
+  details.innerHTML=`<p><b>Student:</b> ${safe(report.student_name||'Student')}</p><p><b>Report week:</b> ${safe(report.week_start)} to ${safe(report.week_end)}</p><p><b>Available until:</b> ${new Date(report.expires_at).toLocaleDateString('en-NG')}</p>`;
+  const download=document.createElement('a');download.href=pdfUrl;download.target='_blank';download.rel='noopener noreferrer';download.textContent='Open / Download PDF';actions.appendChild(download);
+  const print=document.createElement('button');print.type='button';print.textContent='Print report';print.onclick=()=>window.print();actions.appendChild(print);
+  const pages=Array.isArray(report.image_pages)?report.image_pages:[];
+  const validPages=pages.filter(p=>p&&/^https:\/\//i.test(String(p.signed_url||''))).sort((a,b)=>Number(a.page_number)-Number(b.page_number));
+  if(validPages.length){
+   validPages.forEach((page,index)=>{const wrap=document.createElement('div');const img=document.createElement('img');img.src=page.signed_url;img.alt=`Official weekly student report, page ${index+1}`;img.loading=index===0?'eager':'lazy';img.referrerPolicy='no-referrer';wrap.appendChild(img);const label=document.createElement('div');label.className='parent-report-page-label';label.textContent=`Page ${index+1} of ${validPages.length}`;wrap.appendChild(label);preview.appendChild(wrap);});
+   help.textContent='The report is displayed above as flattened page images so the tables, scores and grade colours remain in their original layout. If you also need a PDF copy, use Open / Download PDF.';
+  }else{
+   const frame=document.createElement('iframe');frame.src=pdfUrl+'#toolbar=1&navpanes=0&view=FitH';frame.title='Weekly student report PDF';frame.style.cssText='width:100%;height:min(85vh,900px);min-height:620px;border:1px solid #d5dce8;border-radius:10px;background:#fff';frame.setAttribute('loading','eager');preview.appendChild(frame);
+   help.textContent='This older report does not have image pages yet. Use Open / Download PDF if the preview does not appear. Ask the school to regenerate the report to enable image viewing.';
+  }
  }catch(e){status.textContent=e.message||'The report could not be opened.';status.className='msg error';}
 })();
 </script></body></html>

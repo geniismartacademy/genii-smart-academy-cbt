@@ -1,0 +1,69 @@
+GENII-SMART ACADEMY CBT — STATIC QA REPORT
+
+Files checked: 99
+
+PASS — node syntax: shared.js
+PASS — node syntax: supabase.js
+PASS — inline JS: index.html #1
+PASS — inline JS: admin_dashboard.html #1
+PASS — inline JS: admin_dashboard.html #2
+PASS — inline JS: admin_dashboard.html #3
+PASS — inline JS: teacher_dashboard.html #1
+PASS — inline JS: teacher_dashboard.html #2
+PASS — inline JS: teacher_dashboard.html #3
+PASS — inline JS: student_dashboard.html #1
+PASS — inline JS: student_dashboard.html #2
+PASS — inline JS: student_dashboard.html #3
+PASS — inline JS: parent-report.html #1
+PASS — inline JS: change_password.html #1
+PASS — admin_dashboard.html: no collapsible nav groups
+PASS — admin_dashboard.html: nav links resolve: []
+PASS — admin_dashboard.html: page-content collapse script last
+PASS — teacher_dashboard.html: no collapsible nav groups
+PASS — teacher_dashboard.html: nav links resolve: []
+PASS — teacher_dashboard.html: page-content collapse script last
+PASS — student_dashboard.html: no collapsible nav groups
+PASS — student_dashboard.html: nav links resolve: []
+PASS — student_dashboard.html: page-content collapse script last
+PASS — teacher assignment sorting used
+PASS — manual question selector grouped
+PASS — bulk upload selector grouped
+PASS — exam subject selector grouped
+PASS — teacher subjects grouped display
+PASS — class-prefix sorting execution test: Primary 1–2 Mathematics
+Basic 3 Science
+Primary 3 English
+Primary 5 Mathematics
+JSS1 Mathematics
+JSS 2 English
+SS1 Physics
+SS 2 Biology
+SUBJECT SORT TEST PASSED
+PASS — automatic inactivity sign-out disabled for all roles
+PASS — active exam is not submitted by sign-out
+PASS — interaction event listeners
+PASS — Supabase auto refresh preserved
+PASS — tab-scoped auth storage preserved
+PASS — manual sign-out awaits student answer-save hook
+PASS — student answers and attempt are cached before sign-out/pagehide
+PASS — student resume restores cached question index on same device
+PASS — automatic answer-save updates local and server copies
+PASS — migration included: 024_fix_selected_retake_start_union_order.sql
+PASS — migration included: 025_parent_report_image_pages_fallback.sql
+PASS — migration included: 023_selected_student_exam_retakes.sql
+PASS — no stale 10-minute logout messaging
+
+TOTAL: 51 passed / 51 checks
+
+Additional navigation hover-contrast check:
+- styles.css enforces opaque solid backgrounds and white text for normal, hover, focus, and active sidebar links across all dashboards.
+- Hover state uses a solid #32658a background (not transparent rgba).
+PASS — automatic logout disabled for all authenticated roles
+PASS — manual logout awaits the student's save hook
+PASS — pre-logout hook caches answers and active attempt
+PASS — pagehide caches answers and active attempt
+PASS — answer changes immediately update local cache
+PASS — answer autosave updates only in-progress submissions
+PASS — same-device resume restores cached current question index
+PASS — sign-out path does not invoke exam submission RPC
+PASS — Supabase automatic token refresh retained

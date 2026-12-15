@@ -41,7 +41,7 @@ CURRENT FRONTEND FIXES IN THIS PACKAGE
 - Fixed the parent short-link page to use the signed_url returned by SQL 020's resolve_parent_weekly_report function.
 - Student dashboard lists official stored PDF reports with a download link and retains the weekly report summary.
 - Supabase login now uses tab-scoped sessionStorage; the old persistent localStorage auth token is cleared.
-- Ten-minute inactivity tracking uses tab-scoped sessionStorage.
+- Automatic inactivity sign-out is disabled; authentication remains tab-scoped in sessionStorage.
 
 DEPLOYMENT NOTES
 - Publish the complete folder to the existing Genii-Smart Academy CBT Netlify site.

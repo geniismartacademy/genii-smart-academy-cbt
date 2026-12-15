@@ -336,3 +336,49 @@ dialog button{margin:12px 8px 4px 0}
 .password-eye-icon{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 .security-note.security-warning{background:#fff0ed;color:#9b1c12;border:1px solid #f2b8ae;font-weight:700}
+
+
+/* Independent collapse controls for content sections; sidebar links stay visible. */
+.section-collapse-toggle{float:right;margin-left:12px;padding:5px 11px;min-height:30px;border:1px solid #cbd8e5;border-radius:8px;background:#eef4f8;color:#183a5c;font-size:.76rem;font-weight:750;cursor:pointer}
+.section-collapse-toggle:hover,.section-collapse-toggle:focus-visible{background:#dfeaf3;outline:2px solid transparent;box-shadow:0 0 0 3px rgba(49,95,134,.16)}
+.dashboard-section-content[hidden]{display:none!important}
+.teacher-subject-group{margin:12px 0 18px}
+.teacher-subject-group>h3{margin:0 0 9px;padding:8px 12px;border-left:4px solid var(--teal,#159b9b);border-radius:7px;background:#eef5f8;color:#183a5c;font-size:.98rem}
+
+/* Final sidebar hover-contrast fix: keep every navigation label readable. */
+.dashboard-nav > a,
+.dashboard-nav > a:link,
+.dashboard-nav > a:visited {
+  background-color: #24496f !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+  text-decoration: none;
+}
+.dashboard-nav > a:hover,
+.dashboard-nav > a:focus,
+.dashboard-nav > a:focus-visible {
+  background-color: #32658a !important;
+  color: #ffffff !important;
+  border-color: #9be3dc !important;
+  opacity: 1 !important;
+  text-decoration: none;
+  box-shadow: inset 4px 0 #9be3dc, 0 2px 8px rgba(0,0,0,.18);
+}
+.dashboard-nav > a.active,
+.dashboard-nav > a.active:hover,
+.dashboard-nav > a.active:focus-visible {
+  background-color: #087f80 !important;
+  color: #ffffff !important;
+  border-color: #8ce1d8 !important;
+  opacity: 1 !important;
+}
+.dashboard-nav > a::before,
+.dashboard-nav > a:hover::before,
+.dashboard-nav > a:focus-visible::before {
+  background-color: #176b72 !important;
+  color: #ffffff !important;
+}
+.dashboard-nav > a.active::before {
+  background-color: #ffffff !important;
+  color: #087f80 !important;
+}

@@ -6,4 +6,4 @@ While a student is taking or resuming an examination, the exam screen separately
 - The overall examination closing date/time (when configured).
 - The student's individual attempt deadline (when returned by the secure exam-start workflow).
 
-If an exam has no configured ends_at value, the student sees that no closing date/time has been set. This is a display-only update: it does not change exam scheduling, server-side expiry enforcement, submission deadlines, or database schema. Existing 10-minute inactivity logout, answer-review, score-sheet and weekly-report features are retained.
+If an exam has no configured ends_at value, the student sees that no closing date/time has been set. This is a display-only update: it does not change exam scheduling, server-side expiry enforcement, submission deadlines, or database schema. Automatic inactivity logout is disabled. Answer autosave, interrupted-attempt resume, answer-review, score-sheet and weekly-report features are retained.

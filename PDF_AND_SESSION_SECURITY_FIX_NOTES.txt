@@ -8,7 +8,7 @@ Included in this package:
 - Fixed the parent-report page to validate the signed_url returned by SQL 020. The resolver does not return storage_path.
 - Student dashboard keeps the official PDF reports under My Weekly Report Cards with a download link; it also shows weekly report summaries.
 - Supabase authentication now uses tab-scoped sessionStorage and clears the old localStorage auth token. Closing a tab should require a fresh login when the CBT link is opened in a new tab.
-- Ten-minute inactivity logout timestamp now uses sessionStorage, matching the tab-scoped login.
+- Automatic inactivity sign-out is disabled; authentication remains tab-scoped in sessionStorage.
 
 DATABASE: SQL 020 is already reported successful by the school administrator. Do not run it again for this update. No new SQL is included or required.
 

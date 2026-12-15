@@ -4,7 +4,7 @@ const gradeLabel=n=>({0:'Incorrect',1:'Very Poor',2:'Poor',3:'Poor',4:'Fair',5:'
 function msg(id,text,error=false){const e=$(id);if(e){e.textContent=text;e.className=error?'msg error':'msg';}}
 async function currentProfile(){if(!dbClient)throw new Error(window.__SUPABASE_INIT_ERROR__?.message||'The CBT connection could not start. Please refresh the page and check your internet connection.');const {data:{user},error}=await dbClient.auth.getUser();if(error||!user)return null;const {data,error:e}=await dbClient.from('profiles').select('*').eq('id',user.id).maybeSingle();if(e)throw e;if(!data||!data.is_active)throw new Error('Your account is inactive or has no profile. Contact the administrator.');return data;}
 async function requireRole(role){const p=await currentProfile();if(!p){location.href='index.html';return null;}if(p.role!==role){alert('This account does not have permission to open this dashboard.');await dbClient.auth.signOut();location.href='index.html';return null;}return p;}
-async function logout(){await recordSchoolActivity('logout');await dbClient.auth.signOut();location.href='index.html';}
+async function logout(){if(typeof window.cbtBeforeLogout==='function'){try{await window.cbtBeforeLogout();}catch(e){console.warn('Final answer save before sign-out:',e?.message||e);}}await recordSchoolActivity('logout');await dbClient.auth.signOut();location.href='index.html';}
 
 async function recordSchoolActivity(action){
   try{
@@ -19,15 +19,17 @@ async function recordSchoolActivity(action){
 }
 
 
-// Ten-minute inactivity logout for Admin, Teacher and Student accounts.
-// Only real user interaction resets the clock. Returning to a tab checks expiry;
-// it does NOT count as activity. The timestamp is scoped to this browser tab.
-const CBT_IDLE_TIMEOUT_MS = 10 * 60 * 1000;
-const CBT_IDLE_WARNING_MS = 9 * 60 * 1000;
-const CBT_IDLE_CHECK_MS = 1000;
+// Configurable inactivity protection for all authenticated CBT roles.
+// Authentication remains tab-scoped in sessionStorage; only the last-activity
+// timestamp is shared across same-origin tabs so one active tab keeps the
+// user's other tabs from expiring unexpectedly.
+const CBT_AUTO_LOGOUT_ENABLED = false; // Automatic sign-out is disabled; sign-out is user initiated.
+const CBT_IDLE_TIMEOUT_MS = 60 * 60 * 1000;
+const CBT_IDLE_WARNING_MS = 55 * 60 * 1000;
+const CBT_IDLE_CHECK_MS = 15000;
 let cbtIdleTimer = null, cbtIdleWarningTimer = null, cbtIdleCheckTimer = null;
 let cbtIdleLogoutInProgress = false, cbtIdleSessionUserId = null;
-let cbtLastActivityWrite = 0, cbtFallbackLastActivity = 0, cbtWarningShown = false;
+let cbtFallbackLastActivity = 0, cbtWarningShown = false, cbtExamWasInProgress = false;
 let cbtLastPointerMove = {x: null, y: null, at: 0};
 
 function cbtActivityKey(){
@@ -35,13 +37,12 @@ function cbtActivityKey(){
 }
 function cbtReadLastActivity(){
   const key = cbtActivityKey();
-  let value = 0;
+  let value = 0, sharedValue = 0;
   try { value = Number(key && sessionStorage.getItem(key)); } catch(e) {}
+  try { sharedValue = Number(key && localStorage.getItem(key)); } catch(e) {}
   if (!Number.isFinite(value) || value <= 0) value = 0;
-  // Keep the in-memory timestamp authoritative if storage is unavailable or
-  // an event has updated this tab more recently than the stored value.
-  value = Math.max(value, cbtFallbackLastActivity);
-  // Protect against a corrupt/future timestamp preventing expiry indefinitely.
+  if (!Number.isFinite(sharedValue) || sharedValue <= 0) sharedValue = 0;
+  value = Math.max(value, sharedValue, cbtFallbackLastActivity);
   if (value > Date.now() + 5000) value = Date.now();
   return value;
 }
@@ -49,9 +50,15 @@ function cbtWriteLastActivity(value){
   cbtFallbackLastActivity = value;
   const key = cbtActivityKey();
   try { if(key) sessionStorage.setItem(key, String(value)); } catch(e) {}
+  try { if(key) localStorage.setItem(key, String(value)); } catch(e) {}
+}
+function cbtExamIsInProgress(){
+  const panel = document.getElementById('examPanel');
+  return !!(panel && !panel.classList.contains('hidden'));
 }
 function cbtShowIdleWarning(){
-  if(cbtWarningShown || !cbtIdleSessionUserId) return;
+  if(!CBT_AUTO_LOGOUT_ENABLED) return;
+  if(cbtWarningShown || !cbtIdleSessionUserId || cbtExamIsInProgress()) return;
   cbtWarningShown = true;
   let el = document.getElementById('cbtIdleWarning');
   if(!el){
@@ -61,7 +68,7 @@ function cbtShowIdleWarning(){
     el.style.cssText = 'position:fixed;z-index:99999;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(92vw,560px);padding:14px 18px;border-radius:10px;background:#7a3d00;color:#fff;font-weight:600;box-shadow:0 5px 24px #0004;text-align:center';
     document.body.appendChild(el);
   }
-  el.textContent = 'You will be signed out in 1 minute due to inactivity. Move your mouse, touch the screen, or press a key to remain signed in.';
+  el.textContent = 'You will be signed out in 5 minutes due to inactivity. Move your mouse, touch the screen, or press a key to remain signed in.';
 }
 function cbtClearIdleWarning(){
   const el = document.getElementById('cbtIdleWarning');
@@ -77,14 +84,24 @@ function cbtStopIdleMonitor(){
   cbtClearIdleWarning();
 }
 function cbtScheduleIdleCheck(){
+  if(!CBT_AUTO_LOGOUT_ENABLED) return;
   if(!cbtIdleSessionUserId || cbtIdleLogoutInProgress) return;
   if(cbtIdleTimer) clearTimeout(cbtIdleTimer);
   if(cbtIdleWarningTimer) clearTimeout(cbtIdleWarningTimer);
+  // A student must never be signed out by the inactivity timer while the exam
+  // panel is open. The exam's own server deadline still controls submission.
+  if(cbtExamIsInProgress()){
+    cbtExamWasInProgress = true;
+    cbtClearIdleWarning();
+    return;
+  }
+  if(cbtExamWasInProgress){
+    cbtExamWasInProgress = false;
+    cbtWriteLastActivity(Date.now());
+  }
   const last = cbtReadLastActivity();
   if(!last){
-    const now = Date.now();
-    cbtWriteLastActivity(now);
-    cbtLastActivityWrite = now;
+    cbtWriteLastActivity(Date.now());
     return cbtScheduleIdleCheck();
   }
   const elapsed = Math.max(0, Date.now() - last);
@@ -95,23 +112,19 @@ function cbtScheduleIdleCheck(){
   }
   if(remaining <= CBT_IDLE_TIMEOUT_MS - CBT_IDLE_WARNING_MS) cbtShowIdleWarning();
   else cbtIdleWarningTimer = setTimeout(cbtShowIdleWarning, Math.max(0, CBT_IDLE_WARNING_MS - elapsed));
-  cbtIdleTimer = setTimeout(cbtExpireIdleSession, remaining + 25);
+  cbtIdleTimer = setTimeout(cbtExpireIdleSession, remaining + 50);
 }
 function cbtMarkActivity(){
   if(!cbtIdleSessionUserId || cbtIdleLogoutInProgress) return;
-  const now = Date.now();
-  // Every genuine interaction resets this tab immediately and stores its
-  // timestamp in this tab’s sessionStorage.
-  // Pointer-move events are already throttled by the listener below.
-  cbtLastActivityWrite = now;
-  cbtWriteLastActivity(now);
+  cbtWriteLastActivity(Date.now());
   cbtClearIdleWarning();
   cbtScheduleIdleCheck();
 }
 async function cbtExpireIdleSession(){
+  if(!CBT_AUTO_LOGOUT_ENABLED) return;
   const userId = cbtIdleSessionUserId;
   if(!userId || cbtIdleLogoutInProgress) return;
-  if(Date.now() - cbtReadLastActivity() < CBT_IDLE_TIMEOUT_MS){
+  if(cbtExamIsInProgress() || Date.now() - cbtReadLastActivity() < CBT_IDLE_TIMEOUT_MS){
     cbtScheduleIdleCheck();
     return;
   }
@@ -122,14 +135,11 @@ async function cbtExpireIdleSession(){
   } catch(e) {
     console.warn('Automatic sign-out encountered an error:', e?.message || e);
   }
-  // Always leave the protected page, even if the network is unavailable.
   location.replace('index.html?reason=idle');
 }
 function cbtCheckOnReturn(){
   if(!cbtIdleSessionUserId || cbtIdleLogoutInProgress) return;
-  // Focus/visibility is not user activity. It only prompts an immediate expiry check.
-  if(Date.now() - cbtReadLastActivity() >= CBT_IDLE_TIMEOUT_MS) cbtExpireIdleSession();
-  else cbtScheduleIdleCheck();
+  cbtScheduleIdleCheck();
 }
 function cbtStartIdleMonitor(user){
   if(!user?.id) return;
@@ -140,21 +150,17 @@ function cbtStartIdleMonitor(user){
   cbtStopIdleMonitor();
   cbtIdleSessionUserId = user.id;
   cbtIdleLogoutInProgress = false;
-  if(!cbtReadLastActivity()){
-    const now = Date.now();
-    cbtWriteLastActivity(now);
-    cbtLastActivityWrite = now;
-  }
+  cbtExamWasInProgress = cbtExamIsInProgress();
+  if(!cbtReadLastActivity()) cbtWriteLastActivity(Date.now());
   cbtScheduleIdleCheck();
-  // A frequent lightweight check also covers throttled or delayed timeout callbacks.
-  cbtIdleCheckTimer = setInterval(() => {
-    if(cbtIdleSessionUserId && !cbtIdleLogoutInProgress && Date.now() - cbtReadLastActivity() >= CBT_IDLE_TIMEOUT_MS) cbtExpireIdleSession();
-  }, CBT_IDLE_CHECK_MS);
+  // This is a local timer only (no network request). It notices activity from
+  // another tab and detects when a student has completed an examination.
+  cbtIdleCheckTimer = setInterval(cbtScheduleIdleCheck, CBT_IDLE_CHECK_MS);
 }
 
-// Listen for deliberate user input. Pointer movement counts only when it moves
-// a meaningful distance, avoiding tiny sensor jitter being treated as activity.
-['pointerdown','keydown','touchstart','scroll','wheel','input','change'].forEach(type =>
+// Genuine interaction renews the inactivity window. Pointer movement is
+// throttled to avoid excessive storage writes on desktop devices.
+['pointerdown','pointerup','keydown','keyup','touchstart','scroll','wheel','input','change','click'].forEach(type =>
   window.addEventListener(type, cbtMarkActivity, {capture:true, passive:true})
 );
 window.addEventListener('pointermove', event => {
@@ -170,12 +176,14 @@ window.addEventListener('pointermove', event => {
     cbtLastPointerMove.y = y;
   }
 }, {capture:true, passive:true});
-
 window.addEventListener('focus', cbtCheckOnReturn);
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible') cbtCheckOnReturn();
 });
 window.addEventListener('pageshow', cbtCheckOnReturn);
+window.addEventListener('storage', event => {
+  if(event.key === cbtActivityKey()) cbtScheduleIdleCheck();
+});
 
 if(dbClient?.auth?.onAuthStateChange){
   dbClient.auth.onAuthStateChange((event, session) => {

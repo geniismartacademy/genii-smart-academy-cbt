@@ -1,0 +1,28 @@
+GENII SMART ACADEMY CBT — DASHBOARD ORGANISATION & STUDENT EXAM VISIBILITY UPDATE
+
+Implemented in this package:
+1. Admin sidebar navigation grouped into seven collapsible sections.
+2. Teacher sidebar navigation grouped into six collapsible sections.
+3. Student sidebar navigation grouped into five collapsible sections.
+4. Student navigation order now starts with Subjects, then Current Exams; Expired Exams is last.
+5. Student current exam cards display the teacher-created examination title and the subject separately.
+6. Student examination-taking screen displays the examination title and subject.
+7. Student result history and marked-result view display the examination title and subject.
+8. Submission confirmation identifies the examination title and subject.
+9. Student examination retrieval explicitly fetches the student's subject assignments and the student's targeted-retake grants before fetching eligible published examinations.
+10. Student dashboard refreshes examination lists when the page is restored or the browser tab becomes visible again.
+11. Existing examination, answer saving, timer, retake, marking, report and Supabase functions have been retained.
+
+IMPORTANT DATABASE NOTE:
+- 024_fix_selected_retake_start_union_order.sql is included. If the live CBT Supabase project has only had SQL 023 applied, run SQL 024 in the CBT project's Supabase SQL Editor to fix the selected-retake UNION/ORDER BY error.
+- Do not run CBT SQL files in the separate Virtual Classroom Supabase project.
+- The student dashboard can only display rows that the live Supabase Row Level Security policies permit the signed-in student to read. This front-end update uses student_subjects and exam_retake_access as the eligibility sources, but a live database/RLS test requires access to the school's Supabase project.
+
+LOCAL QA:
+- Inline JavaScript syntax checked for all three dashboards.
+- All sidebar links checked against existing page anchors.
+- Confirmed all original Admin and Teacher navigation destinations remain present.
+- Confirmed SQL 024 remains included.
+
+LIVE QA LIMITATION:
+No live Supabase credentials or student accounts were provided, so actual multi-device and RLS behavior could not be exercised against the production database. Test with at least two student accounts and compare their assigned subjects on phone and computer after publishing.
