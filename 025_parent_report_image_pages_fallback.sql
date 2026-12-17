@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS public.student_weekly_report_images (
 );
 
 ALTER TABLE public.student_weekly_report_images ENABLE ROW LEVEL SECURITY;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.student_weekly_report_images TO authenticated;
 DROP POLICY IF EXISTS student_weekly_report_images_admin_all ON public.student_weekly_report_images;
 CREATE POLICY student_weekly_report_images_admin_all
 ON public.student_weekly_report_images FOR ALL TO authenticated
