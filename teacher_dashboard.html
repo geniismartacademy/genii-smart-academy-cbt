@@ -110,7 +110,8 @@ async function analyseTeacherExam(examId){
  }catch(e){host.innerHTML=`<p class="msg error" role="alert"><b>Unable to analyse this examination.</b><br>${esc(e.message||e)}<br><small>Please refresh the dashboard and try again. If the problem continues, share this exact error message.</small></p>`;host.scrollIntoView({behavior:'smooth',block:'start'});console.error('Teacher performance analysis failed:',e);}
 }
 async function saveTeacherPerformanceFeedback(submissionId){const field=$('teacherFeedback_'+submissionId);if(!field)return;try{const {error}=await dbClient.rpc('teacher_save_submission_feedback',{p_submission_id:submissionId,p_feedback:field.value});if(error)throw error;const attempt=window._teacherExamAnalysis?.completed.find(x=>String(x.id)===String(submissionId));if(attempt)attempt.teacher_feedback=field.value;alert('Teacher feedback saved. It will appear on the student and parent report cards when the result is published.');}catch(e){alert('Could not save feedback: '+(e.message||e));}}
-function printTeacherExamAnalysis(){const el=$('teacherPerformanceResults');if(!el?.innerHTML)return;const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print this report.');return;}w.document.write(`<html><head><title>Exam performance analysis</title><style>body{font:14px Arial;padding:24px;color:#172033}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border:1px solid #999;padding:7px;text-align:left}.question{border:1px solid #ccd3df;padding:12px;margin:12px 0;break-inside:avoid}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}</style></head><body><h1>Genii-Smart Academy</h1><h2>Teacher Exam Performance &amp; Question Analysis</h2>${el.innerHTML.replace(/<div class="actions">[\s\S]*?<\/div>$/,'')}</body></html>`);w.document.close();w.onload=()=>w.print();}
+function printTeacherExamAnalysis(){const el=$('teacherPerformanceResults');if(!el?.innerHTML)return;const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print this report.');return;}w.document.write(`<html><head><title>Exam performance analysis</title><style>body{font:14px Arial;padding:24px;color:#172033}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border:1px solid #999;padding:7px;text-align:left}.question{border:1px solid #ccd3df;padding:12px;margin:12px 0;break-inside:avoid}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}</style></head><body><h1>Genii-Smart Academy</h1><h2>Teacher Exam Performance &amp; Question Analysis</h2>${el.innerHTML.replace(/<div class="actions">[\s\S]*?<\/div>$/,'')}
+</body></html>`);w.document.close();w.onload=()=>w.print();}
 function exportTeacherExamAnalysis(){const x=window._teacherExamAnalysis;if(!x){alert('Analyse an examination first.');return;}const rows=[['Question','Question text','Type','Responses','Correct','Incorrect','Success %','Correct answer'],...x.analysis.map((a,i)=>[i+1,a.q.question_text,a.kind,a.total,a.correct??'',a.incorrect??'',a.pct===undefined?'':a.pct.toFixed(1),a.key?.correct_answer||''])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Genii-Smart-Exam-Question-Analysis.csv';a.click();URL.revokeObjectURL(url);}
 
 
@@ -133,7 +134,8 @@ async function generateExamScoreSheet(examId){
   const graded=rows.filter(r=>r.attempt?.is_graded&&Number.isFinite(Number(r.attempt.percentage)));const vals=graded.map(r=>Number(r.attempt.percentage));const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
   const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.full_name||'Student')}</td><td>${esc(r.login_id||'')}</td><td>${esc(r.class_name||'—')}</td><td>${r.attempt?(r.attempt.is_graded?`${esc(r.attempt.total_score??'—')} / ${esc(r.attempt.max_score??'—')}`:'Awaiting marking'):'Not attempted'}</td><td>${r.attempt?.is_graded?`${Number(r.attempt.percentage).toFixed(1)}%`:'—'}</td><td>${r.attempt?esc(r.attempt.status||'Attempted'):(exam.ends_at&&new Date(exam.ends_at).getTime()<Date.now()?'<strong style="color:#b42318">NOT ATTEMPTED — MISSED</strong>':'Not attempted yet')}</td></tr>`).join('');
   const w=window.open('','_blank');if(!w)throw new Error('Please allow pop-ups to print the score sheet.');
-  w.document.write(`<!doctype html><html><head><title>Score sheet - ${esc(exam.title)}</title><style>body{font:14px Arial;padding:24px;color:#172033}h1,h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #777;padding:8px;text-align:left}th{background:#edf1f7}.stats{display:flex;gap:24px;justify-content:center;margin:18px}small{color:#555}@media print{button{display:none}}</style></head><body><h1>GENII-SMART ACADEMY</h1><h2>Examination Score Sheet</h2><p><b>Examination:</b> ${esc(exam.title)}<br><b>Subject:</b> ${esc(exam.subjects?.subject_name||'')}<br><b>Generated:</b> ${new Date().toLocaleString()}</p><div class="stats"><b>Students: ${rows.length}</b><b>Graded: ${graded.length}</b><b>Class average: ${avg===null?'—':avg.toFixed(1)+'%'}</b><b>Highest: ${vals.length?Math.max(...vals).toFixed(1)+'%':'—'}</b><b>Lowest: ${vals.length?Math.min(...vals).toFixed(1)+'%':'—'}</b></div><table><thead><tr><th>S/N</th><th>Student</th><th>Student ID</th><th>Class</th><th>Score</th><th>Percentage</th><th>Status</th></tr></thead><tbody>${body}</tbody></table><p><small>Students with graded submissions are listed from highest percentage to lowest. Students awaiting marking and students who have not attempted appear afterwards. Once the exam expiry date/time has passed, students without a submission are labelled NOT ATTEMPTED — MISSED. The S/N is only a row number, not a position.</small></p><button onclick="window.print()">Print / Save as PDF</button></body></html>`);w.document.close();
+  w.document.write(`<!doctype html><html><head><title>Score sheet - ${esc(exam.title)}</title><style>body{font:14px Arial;padding:24px;color:#172033}h1,h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #777;padding:8px;text-align:left}th{background:#edf1f7}.stats{display:flex;gap:24px;justify-content:center;margin:18px}small{color:#555}@media print{button{display:none}}</style></head><body><h1>GENII-SMART ACADEMY</h1><h2>Examination Score Sheet</h2><p><b>Examination:</b> ${esc(exam.title)}<br><b>Subject:</b> ${esc(exam.subjects?.subject_name||'')}<br><b>Generated:</b> ${new Date().toLocaleString()}</p><div class="stats"><b>Students: ${rows.length}</b><b>Graded: ${graded.length}</b><b>Class average: ${avg===null?'—':avg.toFixed(1)+'%'}</b><b>Highest: ${vals.length?Math.max(...vals).toFixed(1)+'%':'—'}</b><b>Lowest: ${vals.length?Math.min(...vals).toFixed(1)+'%':'—'}</b></div><table><thead><tr><th>S/N</th><th>Student</th><th>Student ID</th><th>Class</th><th>Score</th><th>Percentage</th><th>Status</th></tr></thead><tbody>${body}</tbody></table><p><small>Students with graded submissions are listed from highest percentage to lowest. Students awaiting marking and students who have not attempted appear afterwards. Once the exam expiry date/time has passed, students without a submission are labelled NOT ATTEMPTED — MISSED. The S/N is only a row number, not a position.</small></p><button onclick="window.print()">Print / Save as PDF</button>
+</body></html>`);w.document.close();
  }catch(e){alert('Could not generate score sheet: '+e.message)}
 }
 
@@ -273,7 +275,45 @@ async function manageExamAudience(examId){
  dlg.querySelector('#saveExamAudience').onclick=async()=>{const btn=dlg.querySelector('#saveExamAudience');btn.disabled=true;try{const excludedIds=checks.filter(c=>!c.checked).map(c=>c.value);const {data:savedCount,error:saveErr}=await dbClient.rpc('teacher_set_exam_student_exclusions',{p_exam_id:examId,p_excluded_student_ids:excludedIds});if(saveErr)throw saveErr;dlg.querySelector('#audienceMsg').textContent=`Saved. ${checks.length-Number(savedCount||0)} students can see this examination.`;btn.disabled=false;setTimeout(()=>dlg.close(),900);}catch(err){dlg.querySelector('#audienceMsg').textContent='Unable to save access settings: '+err.message;dlg.querySelector('#audienceMsg').classList.add('error');btn.disabled=false;}};
  dlg.showModal();
 }
-async function loadScripts(){const ids=myExams.map(e=>e.id);if(!ids.length){$('scripts').textContent='No exams yet.';return;}const {data,error}=await dbClient.from('submissions').select('id,student_id,student_name,exam_id,status,is_graded,submitted_at,total_score,max_score,percentage').in('exam_id',ids).not('submitted_at','is',null).order('submitted_at',{ascending:false});if(error){$('scripts').textContent=error.message;return;}if(!data?.length){$('scripts').textContent='No submitted scripts yet.';return;}const {data:er,error:ee}=await dbClient.from('exams').select('id,title,subject_id,subjects(subject_name)').in('id',ids);if(ee){$('scripts').textContent=ee.message;return;}const subjectName=e=>{const rel=e?.subjects;return (Array.isArray(rel)?rel[0]?.subject_name:rel?.subject_name)||'';};const missing=[...new Set((er||[]).filter(e=>!subjectName(e)&&e.subject_id).map(e=>String(e.subject_id)))];const fallback=new Map();if(missing.length){const {data:sr,error:se}=await dbClient.from('subjects').select('id,subject_name').in('id',missing);if(!se)(sr||[]).forEach(x=>fallback.set(String(x.id),x.subject_name));}const exams=new Map((er||[]).map(e=>[String(e.id),{title:e.title,subject:subjectName(e)||fallback.get(String(e.subject_id))||'Subject not available'}]));$('scripts').innerHTML=data.map(s=>{const exam=exams.get(String(s.exam_id))||{title:'Exam',subject:'Subject not available'};return `<div class="question"><b>${esc(s.student_name||'Student')}</b> — ${esc(exam.title)} <span class="pill">${s.is_graded?'Marked':'Awaiting marks'}</span><p><b>Subject:</b> ${esc(exam.subject)}</p><p>${s.is_graded?`${s.total_score}/${s.max_score} · ${s.percentage}%`:'Awaiting marking'}</p><button onclick="openMark(${s.id})">${s.is_graded?'Review / edit marks':'Mark script'}</button></div>`;}).join('');}
+async function loadScripts(){
+ const ids=myExams.map(e=>e.id);if(!ids.length){$('scripts').textContent='No exams yet.';return;}
+ const {data,error}=await dbClient.from('submissions').select('id,student_id,student_name,exam_id,status,is_graded,submitted_at,total_score,max_score,percentage').in('exam_id',ids).not('submitted_at','is',null).order('submitted_at',{ascending:false});
+ if(error){$('scripts').textContent=error.message;return;}if(!data?.length){$('scripts').textContent='No submitted scripts yet.';return;}
+ const [examResult,profileResult]=await Promise.all([
+  dbClient.from('exams').select('id,title,subject_id,class_id,exam_type,subjects(subject_name),classes(class_name)').in('id',ids),
+  dbClient.from('profiles').select('id,full_name,class_id,classes(class_name)').in('id',[...new Set(data.map(x=>x.student_id).filter(Boolean))])
+ ]);
+ if(examResult.error){$('scripts').textContent=examResult.error.message;return;}
+ if(profileResult.error){$('scripts').textContent=profileResult.error.message;return;}
+ const subjectName=e=>{const r=e?.subjects;return (Array.isArray(r)?r[0]?.subject_name:r?.subject_name)||'';};
+ const className=r=>{const c=r?.classes;return (Array.isArray(c)?c[0]?.class_name:c?.class_name)||'';};
+ const exams=new Map((examResult.data||[]).map(e=>[String(e.id),{title:e.title||'Exam',subject:subjectName(e)||'Subject not available',className:className(e)||'',type:e.exam_type==='theory'?'theory':'objective'}]));
+ const profiles=new Map((profileResult.data||[]).map(p=>[String(p.id),{name:p.full_name||'',className:className(p)||''}]));
+ const host=$('scripts');let filters=document.getElementById('scriptStatusFilters');
+ if(!filters){filters=document.createElement('div');filters.id='scriptStatusFilters';filters.className='grid';filters.innerHTML=`
+ <div style="grid-column:1/-1"><p class="muted" style="margin:0 0 8px">Combine two or more filters to narrow your search. For example, choose a Subject and Theory, or a Subject, Class and Date. Results must match every selected filter.</p></div>
+ <div><label for="scriptStatusFilter">Script status</label><select id="scriptStatusFilter"><option value="all">All scripts</option><option value="awaiting">Unmarked Scripts</option><option value="marked">Marked Scripts</option></select></div>
+ <div><label for="scriptExamFilter">Exam Title</label><select id="scriptExamFilter"><option value="">All exam titles</option></select></div>
+ <div><label for="scriptClassFilter">Class</label><select id="scriptClassFilter"><option value="">All classes</option></select></div>
+ <div><label for="scriptSubjectFilter">Subject</label><select id="scriptSubjectFilter"><option value="">All subjects</option></select></div>
+ <div><label for="scriptTypeFilter">Question category</label><select id="scriptTypeFilter"><option value="all">All</option><option value="objective">Objective</option><option value="theory">Theory</option></select></div>
+ <div><label for="scriptStudentFilter">Student Name</label><input id="scriptStudentFilter" type="search" placeholder="Search student name"></div>
+ <div><label for="scriptDateFilter">Date submitted</label><input id="scriptDateFilter" type="date"></div>
+ <div style="display:flex;align-items:end"><button type="button" class="secondary" id="clearScriptFilters">Clear all filters</button></div>`;host.parentNode.insertBefore(filters,host);}
+ const fill=(id,values,allLabel)=>{const el=document.getElementById(id),old=el.value;const unique=[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b));el.innerHTML=`<option value="">${allLabel}</option>`+unique.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');if(unique.includes(old))el.value=old;};
+ fill('scriptExamFilter',[...exams.values()].map(x=>x.title),'All exam titles');
+ fill('scriptClassFilter',[...profiles.values()].map(x=>x.className).concat([...exams.values()].map(x=>x.className)),'All classes');
+ fill('scriptSubjectFilter',[...exams.values()].map(x=>x.subject),'All subjects');
+ const render=()=>{
+  const status=document.getElementById('scriptStatusFilter').value,examTitle=document.getElementById('scriptExamFilter').value,classValue=document.getElementById('scriptClassFilter').value,subjectValue=document.getElementById('scriptSubjectFilter').value,typeValue=document.getElementById('scriptTypeFilter').value,studentTerm=document.getElementById('scriptStudentFilter').value.trim().toLowerCase(),dateValue=document.getElementById('scriptDateFilter').value;
+  const rows=data.filter(s=>{const exam=exams.get(String(s.exam_id))||{title:'Exam',subject:'Subject not available',className:'',type:'objective'},profile=profiles.get(String(s.student_id))||{name:s.student_name||'',className:''},studentName=s.student_name||profile.name||'Student',cls=profile.className||exam.className;const submitted=s.submitted_at?new Date(s.submitted_at):null;const submittedDate=submitted&&!Number.isNaN(submitted.getTime())?`${submitted.getFullYear()}-${String(submitted.getMonth()+1).padStart(2,'0')}-${String(submitted.getDate()).padStart(2,'0')}`:'';
+   return (status==='all'||(status==='marked'?!!s.is_graded:!s.is_graded))&&(!examTitle||exam.title===examTitle)&&(!classValue||cls===classValue)&&(!subjectValue||exam.subject===subjectValue)&&(typeValue==='all'||!typeValue||exam.type===typeValue)&&(!studentTerm||studentName.toLowerCase().includes(studentTerm))&&(!dateValue||submittedDate===dateValue);
+  });
+  host.innerHTML=rows.length?rows.map(s=>{const exam=exams.get(String(s.exam_id))||{title:'Exam',subject:'Subject not available',className:'',type:'objective'},profile=profiles.get(String(s.student_id))||{},studentName=s.student_name||profile.name||'Student',cls=profile.className||exam.className||'—';return `<div class="question"><b>${esc(studentName)}</b> — ${esc(exam.title)} <span class="pill">${s.is_graded?'Marked':'Unmarked'}</span><p><b>Class:</b> ${esc(cls)} · <b>Subject:</b> ${esc(exam.subject)} · <b>Type:</b> ${exam.type==='theory'?'Theory':'Objective'}</p><p><b>Date:</b> ${s.submitted_at?new Date(s.submitted_at).toLocaleDateString('en-NG'):'—'}</p><p>${s.is_graded?`${s.total_score}/${s.max_score} · ${s.percentage}%`:'Awaiting marking'}</p><button onclick="openMark(${s.id})">${s.is_graded?'Review / edit marks':'Mark script'}</button></div>`;}).join(''):'<p class="muted">No scripts match these filters.</p>';
+ };
+ ['scriptStatusFilter','scriptExamFilter','scriptClassFilter','scriptSubjectFilter','scriptTypeFilter','scriptDateFilter'].forEach(id=>document.getElementById(id).onchange=render);
+ document.getElementById('scriptStudentFilter').oninput=render;document.getElementById('clearScriptFilters').onclick=()=>{['scriptExamFilter','scriptClassFilter','scriptSubjectFilter','scriptDateFilter'].forEach(id=>document.getElementById(id).value='');document.getElementById('scriptStatusFilter').value='all';document.getElementById('scriptTypeFilter').value='all';document.getElementById('scriptStudentFilter').value='';render();};render();
+}
 async function openMark(id){try{const {data:s,error}=await dbClient.from('submissions').select('*').eq('id',id).single();if(error)throw error;const {data:e,error:ee}=await dbClient.from('exams').select('title,exam_type').eq('id',s.exam_id).single();if(ee)throw ee;const ids=s.question_order||[];const {data:qs,error:qe}=await dbClient.from('questions').select('id,question_text,question_type,options').in('id',ids);if(qe)throw qe;const ordered=ids.map(qid=>qs.find(q=>Number(q.id)===Number(qid))).filter(Boolean);const {data:keyRows,error:keyErr}=await dbClient.from('question_answer_keys').select('question_id,correct_answer,accepted_answers').in('question_id',ids);if(keyErr)throw new Error('Could not load the answer key for teacher review. Check teacher access to question_answer_keys: '+keyErr.message);const keyMap=new Map((keyRows||[]).map(k=>[Number(k.question_id),k]));const {data:oldMarks,error:marksError}=await dbClient.from('submission_marks').select('*').eq('submission_id',id).order('question_number');if(marksError)throw marksError;const {data:scriptFiles,error:filesErr}=await dbClient.from('submission_script_files').select('*').eq('submission_id',id).order('created_at');if(filesErr)throw filesErr;const normAnswer=v=>String(v??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');const sameAnswer=(a,b)=>normAnswer(a)===normAnswer(b);const optionParts=v=>{const label=String(v??'').trim(),match=label.match(/^([A-D])\s*[.)-]\s*(.*)$/i),letter=match?match[1].toUpperCase():label,plain=match?match[2].trim():label;return [...new Set([letter,label,plain].filter(Boolean))];};const savedAnswers=s.answers_log||s.answers||{};const readStudentAnswer=qid=>savedAnswers[qid]??savedAnswers[String(qid)]??'';const answerKeyValues=key=>[key?.correct_answer,...(Array.isArray(key?.accepted_answers)?key.accepted_answers:(typeof key?.accepted_answers==='string'?[key.accepted_answers]:[]))].filter(v=>v!==null&&v!==undefined&&String(v).trim()!=='');
 // Calculate an objective-only provisional result automatically so the teacher never has to count correct and incorrect answers by hand. Theory remains pending until marked.
 let objectiveTotal=0,objectiveCorrect=0,objectiveWrong=0,objectiveUnanswered=0,objectiveMissingKeys=0,theoryPending=0;
@@ -478,4 +518,45 @@ init().catch(e=>alert(e.message));
   addToggle(home.querySelector('#student-results'),home.querySelector('#results'),'student-results');
  }
 })();
-</script></body></html>
+</script>
+<script>
+/* Dashboard navigation: show one requested content section at a time. */
+(function(){
+ const nav=document.getElementById('dashboardSidebar');
+ if(!nav)return;
+ const links=[...nav.querySelectorAll('a[href^="#"]')];
+ const sections=[...document.querySelectorAll('main .dashboard-section')];
+ const show=id=>{
+   const target=document.getElementById(id);
+   if(!target)return;
+   sections.forEach(section=>section.classList.toggle('hidden',section!==target));
+   target.classList.remove('hidden');
+   links.forEach(a=>a.setAttribute('aria-current',a.hash==='#'+id?'page':'false'));
+   const examPanel=document.getElementById('examPanel');
+   if(examPanel&&id!=='examPanel')examPanel.classList.add('hidden');
+   if(target.id==='student-results-section'){/* Keep result content isolated from current exams. */}
+   if(target.id==='currentExams'||target.id==='student-results-section'){
+     const home=document.getElementById('home');
+     if(home)home.classList.remove('hidden');
+   }
+   target.scrollIntoView({behavior:'smooth',block:'start'});
+ };
+ links.forEach(a=>a.addEventListener('click',e=>{
+   const id=a.getAttribute('href').slice(1);
+   if(!document.getElementById(id))return;
+   e.preventDefault();
+   history.replaceState(null,'',location.pathname+location.search);
+   show(id);
+ }));
+ sections.forEach(section=>section.classList.add('hidden'));
+ const examPanel=document.getElementById('examPanel');
+ if(examPanel)examPanel.classList.add('hidden');
+ const welcome=document.getElementById('welcome');
+ if(welcome)welcome.classList.add('hidden');
+ /* Student grouped wrapper must not reveal sibling sections. */
+ const home=document.getElementById('home');
+ if(home)home.classList.remove('hidden');
+ if(location.hash&&document.getElementById(location.hash.slice(1)))show(location.hash.slice(1));
+})();
+</script>
+</body></html>

@@ -22,3 +22,12 @@ Latest update: weekly parent reports now list published exams that expired durin
 
 ## Bulk WhatsApp parent report sender
 The Admin weekly parent reports section now includes a sequential bulk WhatsApp sender. Generate and save reports first, then start the queue. It opens each parent's individual WhatsApp chat with the child's own 30-day HTTPS report link. The administrator presses Send in WhatsApp and confirms in the dashboard to continue. The queue can be paused/resumed on the same browser. Ordinary WhatsApp cannot confirm delivery to the website, so the sent count is administrator-confirmed, not a WhatsApp delivery receipt. No new SQL is required. See `BULK_WHATSAPP_PARENT_REPORT_SENDER_UPDATE.txt`.
+
+
+## Dashboard navigation and record filters update
+
+- Admin, Teacher and Student dashboards now open with dashboard content sections hidden. Selecting a navigation item displays its corresponding section.
+- Teacher **Mark scripts** includes **Awaiting Scripts** and **Marked Scripts** filters plus text search.
+- Student Current Examination and Results include client-side examination-record search. This is display-only and does not change which examinations the student is permitted to access.
+- Responsive layout refinements support phone, tablet and desktop widths.
+- Offline mode remains on hold; no offline capability or synchronization behaviour has been added.
