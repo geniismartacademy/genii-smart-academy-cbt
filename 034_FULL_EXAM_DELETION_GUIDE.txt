@@ -1,0 +1,21 @@
+GENII SMART ACADEMY CBT — FULL EXAM DELETION UPDATE
+
+WHAT CHANGED
+- Teachers can permanently delete an examination even when students have attempted it.
+- The Delete action checks for existing submissions.
+- If no attempts exist, the teacher receives two separate warnings: an initial confirmation and an exact examination-title check.
+- If attempts exist, the teacher receives multiple independent warnings: an initial scope warning, an exact DELETE ALL phrase check, an exact examination-title check, and a final confirmation. The teacher can cancel at any stage to keep the exam and all records.
+- Full deletion removes the examination and its student submission records, including associated scores/marks and mark-change audit entries. Dependent rows configured with cascading foreign keys are removed too.
+- Cancelling either confirmation leaves the examination and student records untouched.
+- Generating or printing a score sheet does not prevent deletion. A score sheet already downloaded or printed cannot be recalled by the app.
+- Existing retake-source protection remains: delete dependent targeted retake exams before deleting their source exam.
+
+INSTALLATION
+1. Back up the CBT Supabase database before applying this change.
+2. Open the existing CBT Supabase project → SQL Editor.
+3. Run 034_teacher_full_exam_deletion_after_attempts.sql AFTER migration 032.
+4. Deploy the files in this ZIP.
+5. Test with a disposable exam first: one with no attempts, and another with a test submission. Confirm cancellation at every warning preserves records; complete all warning steps only on the disposable exam to verify deletion.
+
+IMPORTANT
+Full deletion is irreversible. It removes historical student attempts and marks for that exam. Existing exported/printed score sheets and any files already downloaded outside the app cannot be recalled. This update does not change offline mode.

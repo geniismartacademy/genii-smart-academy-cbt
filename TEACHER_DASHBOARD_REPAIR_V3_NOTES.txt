@@ -1,0 +1,13 @@
+TEACHER DASHBOARD REPAIR V3
+
+Repairs:
+1. Teacher exam listing no longer fails when randomize_theory_questions is absent. Existing exams can be listed without requiring that optional column.
+2. Mark Scripts can now load its exam list without being blocked by the missing optional column.
+3. Question Bank subject loading no longer discards all linked questions if the legacy subject-name lookup fails. It loads linked questions first and adds legacy rows when that lookup is available.
+4. Question bank resets its paging state after subject changes and displays a clearer empty-state message.
+
+DATABASE NOTE:
+Run 035_teacher_theory_shuffle_column_repair.sql in Supabase SQL Editor after a database backup. This is additive and only adds a missing boolean column if needed. It does not delete exams, submissions, marks, or questions. SQL 033 in older packages may also add this column; ADD COLUMN IF NOT EXISTS makes SQL 035 safe if it already exists.
+
+TEST LIMITATION:
+JavaScript syntax and ZIP integrity can be checked locally, but this package has not been run against the school's live Supabase database. Confirm the exact question table columns and teacher RLS access if a subject bank remains empty.

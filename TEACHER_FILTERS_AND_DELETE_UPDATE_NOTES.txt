@@ -1,0 +1,23 @@
+GENII SMART ACADEMY CBT — TEACHER FILTERS AND PERMANENT DELETE UPDATE
+
+Included
+1. My Examinations filters: class, subject, objective/theory category, status, and exam-title search. Filters work together and have a Clear filters control.
+2. Each exam card shows its class (where an exam has a specific class_id), subject, duration, category and status.
+3. Permanent question-bank deletion uses a protected database function and two confirmation steps. Questions already linked to an exam are retained for historical exam integrity but disabled for future use.
+4. Permanent exam deletion keeps the existing multiple-warning flow. For exams with student attempts, the teacher must explicitly confirm deletion of all attempts and related records. The database function verifies exam ownership and subject assignment.
+
+Database
+Back up the CBT Supabase project, then run 037_teacher_exam_filters_and_question_delete.sql once.
+This is for the CBT project only. Do not run it in the Virtual Classroom project.
+
+Class filter limitation
+The current subject-based exam creation workflow stores class_id as NULL for subject-wide exams. Such exams are labelled “Subject-assigned classes” and remain visible under each selected class filter because students in every class assigned to that subject may access them. Exams with a specific class_id are filtered to that class. Existing subject-wide exam eligibility is not changed.
+
+Validation
+JavaScript syntax and ZIP integrity are checked locally. No live Supabase database or browser session is available here; complete the included manual test after deployment. No existing exam, question, submission, score or script is deleted by this package itself.
+
+Additional CBT question and setup management corrections:
+- Teacher subject selectors now use the actual subject UUID rather than an array position. Question bank, exam creation and bulk upload resolve the selected assignment by UUID, preventing selection-index drift.
+- The question bank displays the selected subject name and UUID beside the list. Legacy rows are included only when subject_id is NULL and the stored subject name exactly matches the selected subject.
+- Administrator School setup now provides separate Archive and Permanently delete actions for classes and subjects. Permanent deletion uses SQL 038 and is refused whenever protected records still reference the item.
+- Run SQL 038 after existing migrations to enable permanent subject/class deletion. SQL 036 and the corrected SQL 037 remain separate existing migrations.

@@ -1,0 +1,22 @@
+GENII-SMART ACADEMY CBT — RECHECK AND JAVASCRIPT FIXES
+
+This package is based on the previous CBT package with multiple permanent-deletion warnings.
+
+FIXES
+- Corrected malformed report-print HTML/JavaScript in teacher, student and admin dashboards.
+- Removed dashboard navigation code that had accidentally been embedded inside report-print HTML strings.
+- Restored valid JavaScript boundaries so the dashboard scripts load and execute as intended.
+- Preserved the agreed click-on-navigation dashboard behaviour: dashboard sections are hidden on login and only the section selected from the navigation is shown.
+- Preserved the mobile sidebar close behaviour when a navigation item is selected.
+- Preserved the multiple confirmation stages before permanent exam deletion.
+
+CHECKS PERFORMED
+- Node.js syntax check passed for all inline JavaScript blocks in the HTML pages.
+- Node.js syntax check passed for standalone JavaScript files.
+- Dashboard navigation targets checked: no missing target IDs and no duplicate IDs were found in teacher, student or admin dashboards.
+- ZIP integrity check passed after packaging.
+
+LIMITATIONS
+- This is a static code/package check. It is not a live browser test and does not verify the school's Supabase database or Edge Functions.
+- No SQL migration was added by this repair. Existing migration 034 remains required for the permanent deletion RPC, as documented in 034_FULL_EXAM_DELETION_GUIDE.txt.
+- Offline mode remains unchanged and is not included in this update.

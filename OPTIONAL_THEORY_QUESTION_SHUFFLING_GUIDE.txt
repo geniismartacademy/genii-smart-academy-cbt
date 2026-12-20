@@ -1,0 +1,25 @@
+GENII SMART ACADEMY CBT — OPTIONAL THEORY QUESTION SHUFFLING
+
+WHAT CHANGED
+- Teachers can choose whether theory questions are shuffled when creating each theory examination.
+- The default is No: theory questions stay in the selected/original order.
+- Teachers can choose Yes to shuffle the theory question order for each new student attempt.
+- MCQ and Fill-in-the-Gap questions continue to use the existing automatic random selection/order behavior. MCQ answer options continue to be shuffled as before.
+- The choice is copied to duplicated and targeted retake examinations.
+- Once an attempt starts, its saved question order is retained when the student resumes it.
+- Existing examinations default to fixed theory order; existing attempts and saved question orders are not changed.
+
+DATABASE STEP
+1. Open the existing Genii Smart Academy CBT Supabase project.
+2. Open SQL Editor.
+3. Run 033_optional_theory_question_shuffling.sql after SQL 032.
+4. Deploy the complete updated ZIP contents to the existing CBT Netlify site.
+
+TESTING
+1. Create a theory exam and leave “Shuffle theory questions?” set to No. Check two student accounts; the question order should remain the same.
+2. Create another theory exam and set it to Yes. New attempts should receive randomized question order.
+3. Resume an in-progress attempt; its original question order must remain unchanged.
+4. Create an objective exam and verify MCQ and Fill-in-the-Gap remain randomized regardless of the theory setting.
+5. Duplicate/push a theory retake and verify the setting carries over.
+
+No offline-mode changes are included. Live Supabase behavior must be tested after applying the migration.

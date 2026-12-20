@@ -1,0 +1,24 @@
+GENII SMART ACADEMY CBT — LOW DATA OPTIMIZATION
+
+Changes in this package:
+1. Admin directory data (classes, subjects and profiles) is fetched when an admin opens a section that needs it, rather than immediately at login. It is fetched once and reused; the existing Refresh controls still reload it.
+2. Admin academic sessions/terms are loaded when the Sessions & Terms section is opened.
+3. Teacher academic-term choices are loaded only when Create Exam is opened. Teacher subject assignments remain available at login because they populate the teacher's assigned-subject controls.
+4. Student subject assignments are loaded when My Subjects is opened.
+5. Student examination lists no longer refresh automatically on every page return/tab focus. Students can use the new Refresh examinations button. Exam answer saving, online recovery, submission, and deadline handling are unchanged.
+6. Netlify cache headers allow the browser to reuse CSS, JavaScript and downloadable templates while requiring HTML to revalidate after deployment. Netlify's platform compression remains enabled automatically.
+
+Safety notes:
+- No database schema or SQL migration is required.
+- No offline mode has been added.
+- Exam answer autosave and script uploads were not changed.
+- The app still uses internet data for authentication, exam availability, answer synchronization, submissions, reports and other live data.
+- This package has been syntax/structure checked, but must still be tested against the live Supabase project and on mobile/desktop browsers.
+
+
+STAGE 1 — STUDENT EXAM REVIEW TOOLS
+1. Added an answered/unanswered progress summary and progress bar during an examination.
+2. Students can flag questions for review and remove the flag later. The question navigator marks flagged questions.
+3. Flagged questions and the current question position are stored in the existing local attempt cache and restored when resuming on the same device. No new database table, query, or network request is used for flags or progress.
+4. Submission confirmation now includes both unanswered and flagged question counts. The existing submission process and server-side deadline are unchanged.
+5. These additions run in the browser and use the existing question/answer data already loaded for the examination.

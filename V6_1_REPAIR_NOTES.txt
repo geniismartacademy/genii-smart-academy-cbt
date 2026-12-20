@@ -1,0 +1,37 @@
+GENII SMART ACADEMY CBT — V6.1 REPAIR NOTES
+
+Baseline: Genii_Smart_Academy_CBT_Question_Bank_and_Setup_Management_v6.zip
+
+CHANGES IN THIS REPAIR
+1. Question Bank subject isolation (teacher_dashboard.html)
+   - Question rows are loaded by the selected subject UUID.
+   - A row with a non-empty subject label that conflicts with the selected subject name is excluded from that bank.
+   - Legacy rows with no subject_id are included only when their subject text exactly matches the selected subject name.
+   - The Question Bank label reports how many mismatched subject-label rows were excluded.
+   - This is a website-code correction; SQL 038 does not implement it.
+
+2. Mark Scripts filters (teacher_dashboard.html)
+   - Exam title, subject, class, student name, student ID/login ID.
+   - Question category: Objective / Theory.
+   - Marking status: Awaiting, Partially marked, Fully marked.
+   - Separate submitted-from/to and marked-from/to date filters.
+   - Minimum and maximum score percentage filters.
+   - Clear All Filters and live matching-script count.
+   - Partially marked scripts are identified using saved non-null per-question marks.
+
+3. Marking completion logic (teacher_dashboard.html)
+   - Saving some but not all question marks saves progress as partial; it does not publish a final result.
+   - The script remains awaiting completion until every question has a mark.
+   - Only fully marked scripts are set to graded and published by this save action.
+
+4. Student Results filters were already present in V6 and have been retained.
+
+DATABASE
+- No new SQL is required for these website-code changes.
+- SQL 038 remains the database migration already reported successful by the school.
+- Deploy the ZIP website files only after keeping a backup of the currently deployed website.
+
+VALIDATION
+- ZIP integrity checked.
+- Inline JavaScript syntax checked for all HTML files.
+- Live Supabase/browser end-to-end testing has not been performed. Please test with a small teacher/student sample before full deployment.

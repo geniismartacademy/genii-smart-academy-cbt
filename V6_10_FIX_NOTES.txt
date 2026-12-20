@@ -1,0 +1,25 @@
+GENII SMART ACADEMY CBT — V6.10 FIX NOTES
+
+FIXES IN THIS PACKAGE
+1. Create Exam now has an explicit question-category selector:
+   - MCQ + Fill-in-the-Gap
+   - MCQ only
+   - Fill-in-the-Gap only
+   - Theory only
+2. Changing the category refreshes the available question pool and clears selections that do not belong to the new category.
+3. The publish handler independently validates selected question types and subject membership before creating an exam.
+4. Exam templates now save and restore the selected question category.
+5. Teacher and Admin Help & Downloads now link only to files included in this package.
+6. Added CSV templates for MCQ, Fill-in-the-Gap and Theory, plus a teacher quick guide.
+
+DATABASE
+No SQL migration is required for these UI/category-filter and download fixes. No database rows were changed.
+
+TESTS RUN
+- Node JavaScript syntax checks on embedded scripts in all HTML dashboards/pages: passed.
+- Local href/src target check across HTML pages: passed; no missing local targets found.
+- CSV template files and guide exist in assets/downloads.
+- ZIP integrity test: run when package is assembled.
+
+LIVE TESTING STILL REQUIRED
+The package cannot verify live Supabase permissions, Edge Functions, database contents, or browser/device behavior without access to the deployed application and its authenticated test accounts. Test the category choices in Create Exam and the category filters in Question Bank before publishing to students.

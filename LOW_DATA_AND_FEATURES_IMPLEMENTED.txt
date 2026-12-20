@@ -1,0 +1,39 @@
+GENII SMART ACADEMY CBT — COMBINED LOW-DATA FEATURE PACKAGE
+
+This package is based on the latest user-approved low-data Stage 1 ZIP. It keeps the CBT project separate from the Virtual Classroom project. Offline mode has not been added.
+
+LOW-DATA BEHAVIOUR RETAINED
+- Admin core records and academic calendar are loaded only when the relevant dashboard section is opened and are reused until the existing refresh action is used.
+- Teacher question bank, exams, scripts, timetable, security events and academic terms remain lazy-loaded from their relevant navigation sections.
+- Student subject, report and timetable details remain lazy-loaded; the current examination list uses manual refresh rather than refresh-on-every-tab-focus.
+- Existing exam answer autosave, recovery, submission, deadline and script upload flows are preserved.
+- Existing browser caching headers remain in place.
+
+NEW LOCAL-ONLY TEACHER TOOLS
+1. Student examination preview: previews selected questions, options, title, type and duration before publication. It uses question data already loaded in the teacher's browser and makes no additional request.
+2. Reusable examination templates: save/load/delete exam settings and selected question IDs in local browser storage, scoped to the signed-in teacher. No server table, migration or network request is used for template storage. A template does not publish an exam.
+3. Similar-question warning: warns before saving a manually entered question if it closely resembles an item already loaded in that subject bank. The teacher may still proceed.
+4. Bulk import duplicate review: exact duplicates continue to be identified; possible near-duplicates are now shown as warnings for teacher review. Near-duplicates are not automatically discarded.
+5. Template load reuses the already-loaded question bank when the selected subject has not changed, avoiding an unnecessary repeat query.
+
+EXISTING FEATURES VERIFIED IN THE SOURCE PACKAGE
+- Student exam progress, unanswered count, question flags, flagged-question navigation, local attempt restoration and submission confirmation.
+- Student result review, published academic progress history and subject averages.
+- Admin school monitoring, teacher activity overview, promotion workflow, academic sessions/terms, school activity history/audit view, reports and parent weekly report workflows.
+- Teacher exam performance/question analysis and script marking workflow.
+
+FEATURES DELIBERATELY NOT ADDED
+- Push notifications/background exam reminders: require an external notification service or recurring network activity.
+- Attendance tracking: requires new database records and additional ongoing data writes/reads.
+- A continuously live parent dashboard: would add extra queries or background refreshes; existing on-demand weekly reports and published results remain.
+- Additional persistent audit/teacher activity tables: existing admin monitoring and activity history are retained; adding another event stream would create extra database traffic and schema changes.
+
+DATABASE
+- No new SQL migration is required for the additions in this package.
+- Existing migrations and Supabase schema requirements are unchanged.
+
+VALIDATION
+- JavaScript syntax checks are run on inline scripts extracted from every HTML page.
+- ZIP archive integrity is checked after packaging.
+- Static source checks confirm dashboard section IDs and navigation links remain present.
+- No live Supabase or real-device browser test is claimed. The school should test the packaged app against its existing Supabase project before replacing the live deployment.

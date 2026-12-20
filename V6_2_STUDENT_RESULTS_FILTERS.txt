@@ -1,0 +1,15 @@
+V6.2 — Student Results Filter Enhancement
+
+Student Dashboard > Results now supports filtering submitted examinations by:
+- Exam title (text search)
+- Subject (text search)
+- Class (text search)
+- Question category: Objective or Theory
+- Marking status: Marked or Awaiting marking
+- Result availability: Published, Marked/Awaiting publication, or Awaiting marking
+- Submitted date range: From and To
+- Minimum and maximum score percentage
+
+The results count updates as filters are changed. A clear-all button resets every filter, and a no-match message appears when no submitted result matches.
+
+No SQL changes are required. This is a front-end dashboard update using the existing submission and exam fields. The package has passed inline JavaScript syntax checks and ZIP integrity checks. Live Supabase/browser end-to-end testing has not been performed.

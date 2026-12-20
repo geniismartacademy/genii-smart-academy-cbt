@@ -1,0 +1,12 @@
+GENII SMART ACADEMY CBT — V6.12 INDIVIDUAL SCRIPT DELETE
+
+Added to the teacher Submitted Scripts page:
+- Delete script action on each student's submitted attempt.
+- Confirmation before permanent deletion.
+- Deletes only the selected student's attempt, marks, script-file records and uploaded files.
+- Does not delete the examination, another student's attempt, or a separate retake examination.
+- Server-side permission check: the teacher must own the exam and still be assigned to its subject.
+
+DATABASE STEP REQUIRED:
+Run 042_teacher_delete_individual_submission.sql once in the CBT Supabase SQL Editor.
+Then deploy this package. The existing retake function is not changed.

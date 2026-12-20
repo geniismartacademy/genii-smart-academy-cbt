@@ -1,0 +1,14 @@
+GENII SMART ACADEMY CBT — V6.15 FILTER PERSISTENCE FIX
+
+Fix:
+- Submitted-script filter selections are retained when the teacher performs an action that refreshes/rebuilds the submitted scripts panel (for example, saving marks or deleting one script).
+- The selected exam title, subject, class, student name/ID, question category, marking status, submission type, date ranges and score range are restored.
+- Clear all filters still clears every filter intentionally.
+- Existing exam category behavior remains: Objective combines MCQ + Fill-in-the-Gap; Theory remains separate.
+- No database or SQL changes are required.
+
+Deployment:
+Replace the existing website files with this package and hard-refresh the teacher dashboard.
+
+Validation:
+JavaScript syntax and ZIP integrity checks should be completed before deployment. Live Supabase workflows are not tested in this package build.

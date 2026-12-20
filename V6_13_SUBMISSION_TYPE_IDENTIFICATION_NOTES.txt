@@ -1,0 +1,11 @@
+Genii Smart Academy CBT V6.13 — Submission Type Identification
+
+Teacher Submitted Scripts now shows and filters submission type:
+- Completed & submitted by student: the student clicked Submit, the client recorded that trigger, and every question in the saved question order has a non-empty recorded answer.
+- Student submitted manually: the student clicked Submit but one or more questions have no saved answer; this is not automatically labelled an error.
+- Automatic deadline submission: the configured attempt deadline triggered automatic submission and the client recorded that trigger.
+- Needs review (reason not recorded): older submissions made before this feature, or attempts whose trigger event could not be recorded/read.
+
+The existing retake flow is unchanged. Existing scripts are not reclassified by guessing. The page also displays the number of recorded answers and unanswered questions. An unanswered question does not by itself mean a submission was an error. Security event logging uses the existing exam_security_events table from migration 018; no new SQL migration is added.
+
+Important limitation: the trigger is recorded by the student browser immediately before the existing server submission RPC. If the browser loses connectivity or event logging is unavailable at that moment, the script is correctly shown as Needs review rather than guessed. This does not identify every possible server-side or network interruption; those older/unrecorded attempts require teacher review.

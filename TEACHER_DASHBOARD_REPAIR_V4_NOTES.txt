@@ -1,0 +1,22 @@
+GENII-SMART ACADEMY CBT — TEACHER DASHBOARD REPAIR V4
+
+Changes:
+- Question Bank now queries only the selected subject_id plus legacy rows whose subject name exactly matches the selected subject and subject_id is NULL.
+- Removed repeated full-table pagination from the subject loader; each lookup is bounded to 1,000 rows.
+- Added request sequencing so a slow response for a previously selected subject cannot overwrite the current subject's questions.
+- Create Exam verifies that every selected question belongs to the currently selected subject (including exact-name legacy rows) before creating the exam.
+- Added SQL 036 with additive indexes to support the two exact subject lookups.
+
+Deployment:
+1. Back up Supabase first.
+2. Run 036_teacher_question_subject_lookup_indexes.sql once in Supabase SQL Editor.
+3. Deploy the website files in this ZIP to the existing Netlify site and hard-refresh the browser.
+4. Test English and CRK separately in Question Bank and Create Exam before creating a live examination.
+
+Data safety:
+- No existing questions, exams, exam-question links, submissions, answers, marks, results, or security events are deleted or rewritten.
+- Existing legacy questions with subject_id NULL remain supported by exact subject-name matching.
+- Offline mode is not added or changed.
+
+Validation:
+- This package is statically checked and archive integrity checked. It has not been tested against the live Supabase project or live teacher account.

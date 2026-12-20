@@ -1,0 +1,29 @@
+TEACHER DASHBOARD DATA-LOADING REPAIR — FOLLOW-UP
+
+User-reported failures addressed:
+- Question Bank opened but the selected subject's questions did not appear.
+- My Examinations opened but the examination list did not appear.
+- Mark Scripts opened but submitted/marked scripts did not appear.
+
+Root cause found in the previous repair:
+- The dashboard-section controller dispatched dashboardsectionopen on the clicked anchor with bubbles:false.
+- The teacher lazy loader listened for dashboardsectionopen on document. A non-bubbling event dispatched on an anchor cannot reach that document listener.
+- The earlier repair notes claimed this event was reaching the loader, but the event target/bubbling behaviour did not support that claim.
+
+Changes in this package:
+1. The dashboard controller now dispatches dashboardsectionopen on document, where the teacher loader is listening.
+2. Added a hashchange fallback for supported teacher sections.
+3. Kept direct anchor click loading and the pending-section replay for clicks during authentication/assignment initialisation.
+4. Kept selected-subject refresh logic and improved the error shown if a subject's question bank cannot load.
+5. Added explicit Refresh questions, Refresh examinations, and Refresh submitted scripts controls so a teacher can retry a section after a temporary connection/database error without reloading the whole app.
+6. Kept low-data lazy loading; these sections are still fetched only when opened or manually refreshed.
+7. No student dashboard, admin dashboard, Supabase configuration, or SQL migration was changed for this repair.
+8. Offline mode remains excluded.
+
+Static validation:
+- All inline and standalone JavaScript blocks passed Node.js syntax checks.
+- Teacher navigation targets were checked; no missing section targets were found.
+- ZIP archive integrity and root entry points were checked after packaging.
+
+Important limitation:
+- This is a source-level repair. It has not been connected to the school's live Supabase project in this environment, so live role-based access, database policies, and actual student submission records still need to be verified in the deployed app.

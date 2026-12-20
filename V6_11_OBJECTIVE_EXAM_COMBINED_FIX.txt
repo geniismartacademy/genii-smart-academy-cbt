@@ -1,0 +1,14 @@
+GENII SMART ACADEMY CBT — V6.11 FIX
+
+Create Exam objective question behaviour corrected to match the agreed requirement:
+- Objective examinations include MCQ AND Fill-in-the-Gap questions together.
+- Teachers cannot choose MCQ-only or Fill-in-the-Gap-only exam categories.
+- Theory remains a separate examination category.
+- Exam submission validation enforces the combined objective pool.
+- Older saved exam templates with MCQ-only or Fill-in-the-Gap-only category values are normalized to the combined Objective category (unless Theory).
+
+Question Bank filters remain independently available for All, MCQ, Fill-in-the-Gap, and Theory.
+
+No Supabase database changes or SQL migrations are required for this correction.
+
+Checks: 17 JavaScript script blocks passed Node syntax validation; Create Exam category selector and objective pool rules verified; ZIP integrity passed. Live Supabase workflows still require testing after deployment.

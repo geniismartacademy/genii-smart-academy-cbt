@@ -1,0 +1,18 @@
+GENII SMART ACADEMY CBT — SQL 038
+
+Run this migration in Supabase SQL Editor after the existing CBT migrations.
+It adds two administrator-only RPCs:
+- cbt_admin_permanently_delete_subject(p_subject_id)
+- cbt_admin_permanently_delete_class(p_class_id)
+
+Permanent deletion is allowed only when the selected subject/class is unused.
+A subject is protected when it has questions (including legacy subject-name rows),
+examinations, or timetable records. Its teacher/student assignment links are removed
+only after those checks pass. A class is protected when it has linked accounts,
+examinations, timetable records, or student-subject assignments.
+
+The administrator dashboard requires two confirmations before calling either RPC.
+If the database refuses deletion because records are in use, use Archive instead;
+archiving preserves existing records and history.
+
+This migration does not delete questions, examinations, students, marks, or reports.
