@@ -1,0 +1,40 @@
+GENII SMART ACADEMY CBT — V6.21 PRE-EXAM RECHECK
+
+PACKAGE
+- Based on V6.20 Submitted Script Delete Verification.
+- Root and cbt_v610_fix teacher dashboards are synchronized so the deletion
+  verification patch is present whichever copy is inspected.
+- No SQL migration was added or changed.
+
+CHECKS PERFORMED
+- ZIP archive integrity: passed.
+- Inline JavaScript syntax in all HTML pages: passed.
+- Standalone JavaScript syntax: passed.
+- Dashboard duplicate static IDs: no duplicate static IDs found in teacher dashboard.
+- Dashboard navigation hash targets: no missing targets found.
+- Local file references: only dynamic preview URL template expressions were
+  detected; these are runtime-generated blob URLs, not missing files.
+- Question-bank pagination helper fetchAllRows: present.
+- No stale `eligible is not defined` reference: no unresolved use was found;
+  the variable is declared before use in the question manager.
+- Selected-retake start SQL 024 is included and uses parenthesized ordered
+  limited UNION branches, addressing the prior UNION ORDER BY error.
+- Exam countdown uses each submission's server-provided deadline_at; no fixed
+  75-minute duration was found in the student dashboard.
+- Idle-session monitor skips logout while an examination is in progress.
+- Focus/tab/full-screen monitoring records events and does not automatically
+  submit an exam merely because the student changes tab or loses focus.
+- V6.20 individual script deletion now displays a submission reference and
+  checks whether that exact submission row remains before reporting success.
+
+IMPORTANT LIVE-TEST LIMITATIONS
+- Static checks cannot verify Supabase RLS, RPC deployment, Edge Functions,
+  Storage permissions, real student accounts, network conditions, or actual
+  exam start/save/submit behaviour.
+- SQL 024 and SQL 042 must already be successfully applied in the live CBT
+  Supabase project. This package does not apply SQL automatically.
+- Before a scheduled exam, test with one teacher and one student account:
+  sign in, open a published exam, start it, save an answer, move between
+  questions, refresh only if your existing resume flow is intended to be tested,
+  submit a test attempt, and confirm it appears in teacher scripts.
+- Do not use a real live exam for this test.
