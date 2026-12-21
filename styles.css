@@ -339,6 +339,8 @@ dialog button{margin:12px 8px 4px 0}
 
 
 /* Independent collapse controls for content sections; sidebar links stay visible. */
+.section-collapse-toggle{float:right;margin-left:12px;padding:5px 11px;min-height:30px;border:1px solid #cbd8e5;border-radius:8px;background:#eef4f8;color:#183a5c;font-size:.76rem;font-weight:750;cursor:pointer}
+.section-collapse-toggle:hover,.section-collapse-toggle:focus-visible{background:#dfeaf3;outline:2px solid transparent;box-shadow:0 0 0 3px rgba(49,95,134,.16)}
 .dashboard-section-content[hidden]{display:none!important}
 .teacher-subject-group{margin:12px 0 18px}
 .teacher-subject-group>h3{margin:0 0 9px;padding:8px 12px;border-left:4px solid var(--teal,#159b9b);border-radius:7px;background:#eef5f8;color:#183a5c;font-size:.98rem}
@@ -381,33 +383,12 @@ dialog button{margin:12px 8px 4px 0}
   color: #087f80 !important;
 }
 
-/* Dashboard click-to-open navigation: inactive panels take no layout space. */
-main.wrap > .dashboard-section[hidden],
-main.wrap > #home[hidden],
-main.wrap > #home > .dashboard-section[hidden] { display:none !important; }
-.script-filters{padding:14px;margin:12px 0 18px;border:1px solid #d5e0ea;border-radius:12px;background:#f7fafc}
-.script-filters .grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.script-card[hidden]{display:none!important}
-@media(max-width:640px){.script-filters{padding:10px}.script-filters .actions{align-items:stretch}.script-filters .actions button{width:100%}}
-.archived-exams{margin-top:18px;padding:12px;border:1px solid var(--border,#d9e0ea);border-radius:10px}.archived-exams summary{cursor:pointer;font-weight:600;color:var(--muted,#526174)}
-
-
-/* Local-only exam progress and question review flags (no additional network requests). */
-.exam-progress{margin:12px 0 8px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#f8fbfd}
-.exam-progress-summary{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:.9rem;color:var(--muted)}
-.exam-progress-summary b{color:var(--navy)}
-.exam-progress-track{height:8px;margin-top:10px;overflow:hidden;border-radius:99px;background:#e2e8f0}
-.exam-progress-track span{display:block;height:100%;border-radius:99px;background:#0f8b8d;transition:width .15s ease}
-.question-nav button.flagged{outline:2px solid #d97706;outline-offset:1px}
-.question-tools{margin:8px 0 12px}
-@media(prefers-reduced-motion:reduce){.exam-progress-track span{transition:none}}
-
-/* Teacher My Examinations filter controls */
-.teacher-exam-filters{margin:18px 0 22px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff);align-items:end}
-.teacher-exam-filters .actions{align-items:center;flex-wrap:wrap}
-.teacher-exam-filters #examFilterCount{font-size:.88rem}
-@media(max-width:700px){.teacher-exam-filters{padding:12px}.teacher-exam-filters .actions{width:100%}.teacher-exam-filters .actions button{width:100%}}
-
-/* V6.12: visually distinguish destructive teacher actions. */
-button.danger{background:#b42318!important;color:#fff!important;border-color:#b42318!important}
-button.danger:hover{background:#912018!important}
+/* Student examination record filters */
+.student-record-filter{max-width:560px;margin:12px 0 16px}
+.student-record-filter label{margin-top:0}
+#scriptStatusFilters{margin:12px 0 16px}
+.dashboard-nav a[aria-current="page"]{background:var(--navy);color:#fff}
+@media(max-width:760px){
+ .student-record-filter{max-width:none}
+ #scriptStatusFilters{grid-template-columns:1fr}
+}
