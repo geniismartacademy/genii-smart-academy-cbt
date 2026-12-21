@@ -1,0 +1,29 @@
+GENII SMART ACADEMY CBT — V6.23 STUDENT EXAM VISIBILITY REPAIR
+
+Based on:
+Genii_Smart_Academy_CBT_V6_22_GitHub_Light_Cleaned(1).zip
+
+CHANGE
+- Fixed a student dashboard display defect: a published examination with an existing
+  non-in-progress submission was silently rendered as an empty string. This made
+  the examination card disappear without telling the student why.
+- Existing in-progress attempts still show Resume Examination.
+- Existing submitted/graded/completed attempts now show an explanatory status.
+- Other existing attempt records now show that a record exists and direct the
+  student to the teacher for a retake.
+- The one-attempt security rule in start_student_exam() is unchanged.
+- Exam visibility, subject assignment, expiry, and retake access rules are unchanged.
+
+DEPLOYMENT
+- Replace the website files with the contents of this ZIP and hard-refresh the
+  student dashboard on student devices.
+- No SQL migration is added or required for this display-only change.
+- This change does not grant new exam access or recreate deleted/missing
+  student_subjects assignments.
+
+IMPORTANT LIVE-DATABASE CHECK
+If the Current Examination section is still empty after this deployment, the
+remaining cause is in live Supabase data or RPC access, not the card-rendering
+defect. Check the live get_student_visible_exams() RPC and confirm the students
+have matching student_subjects rows for the published exam subject. Do not
+disable RLS or expose all published exams to all students.

@@ -53,10 +53,19 @@ async function loadHome(){
   const active=allExams.filter(e=>inProgressIds.has(String(e.id))||((!e.starts_at||new Date(e.starts_at).getTime()<=now)&&(!e.ends_at||new Date(e.ends_at).getTime()>=now)));
   if($('examList'))$('examList').innerHTML=active.map(e=>{
    const a=latest[String(e.id)],subject=e.subjects?.subject_name||'Subject not available';
-   if(a?.status==='in_progress')return `<div class="question"><b>${esc(e.title)}</b><p><b>Subject:</b> ${esc(subject)} · ${e.duration_minutes} minutes · ${e.exam_type==='objective'?'Objective (MCQ + Fill-in-the-Gap)':'Theory'}</p>${expiryLine(e.ends_at)}<p class="muted">Your unfinished attempt is saved. Continue from where you stopped.</p><button onclick="resumeExam(${a.id})">Resume Examination</button></div>`;
-   if(a)return '';
-   return `<div class="question"><b>${esc(e.title)}</b><p><b>Subject:</b> ${esc(subject)} · ${e.duration_minutes} minutes · ${e.exam_type==='objective'?'Objective (MCQ + Fill-in-the-Gap)':'Theory'}</p>${expiryLine(e.ends_at)}<p>${esc(e.instructions||'')}</p><button onclick="beginExam('${e.id}')">Start Examination</button></div>`;
-  }).join('')||'<p class="muted">No current examinations are available at the moment. Any unfinished attempt will appear here while it remains in progress.</p>';
+   const details=`<p><b>Subject:</b> ${esc(subject)} · ${e.duration_minutes} minutes · ${e.exam_type==='objective'?'Objective (MCQ + Fill-in-the-Gap)':'Theory'}</p>${expiryLine(e.ends_at)}`;
+   if(a?.status==='in_progress')return `<div class="question"><b>${esc(e.title)}</b>${details}<p class="muted">Your unfinished attempt is saved. Continue from where you stopped.</p><button onclick="resumeExam(${a.id})">Resume Examination</button></div>`;
+   // Do not silently remove a published exam when a student has an existing
+   // submission in a terminal/legacy status. Explain the state and preserve
+   // the one-attempt rule enforced by start_student_exam().
+   if(a){
+    const status=String(a.status||'').toLowerCase();
+    const label=['submitted','graded','completed'].includes(status)?'Attempt submitted':'Attempt already recorded';
+    const help=['submitted','graded','completed'].includes(status)?'Your submitted attempt is in your examination history under Results.':'An attempt record already exists. Please contact your teacher if you were unable to complete it; your teacher can issue a retake.';
+    return `<div class="question"><b>${esc(e.title)}</b>${details}<p class="muted"><b>${label}.</b> ${help}</p></div>`;
+   }
+   return `<div class="question"><b>${esc(e.title)}</b>${details}<p>${esc(e.instructions||'')}</p><button onclick="beginExam('${e.id}')">Start Examination</button></div>`;
+  }).join('')||'<p class="muted">No current examinations are available at the moment. If your teacher has published an examination and it is missing, use Refresh examinations or contact your teacher to check your subject assignment and exam publication.</p>';
   if($('expiredExamList'))$('expiredExamList').innerHTML=expired.map(e=>{
    const a=latest[String(e.id)],state=a?.status==='submitted'?'Submitted — see Results':'Missed — not attempted';
    return `<div class="question"><div class="row"><b>${esc(e.title)}</b><span class="pill">INACTIVE</span></div><p><b>Subject:</b> ${esc(e.subjects?.subject_name||'Subject not available')} · ${e.duration_minutes} minutes · ${e.exam_type==='objective'?'Objective (MCQ + Fill-in-the-Gap)':'Theory'}</p><p><b>Expired:</b> ${esc(formatExamDateTime(e.ends_at))}</p><p><b>Your status:</b> ${esc(state)}</p><p class="muted">This examination is closed and cannot be newly started.</p></div>`;
