@@ -1,0 +1,54 @@
+GENII SMART ACADEMY CBT — V6.25 PRE-RELEASE AUDIT
+Base: V6.24 Consolidated Repair ZIP
+
+AUDIT FINDINGS AND CORRECTIONS
+
+1. MCQ answer matching
+- The database auto-marking helper extracts the selected A-D option letter from both a bare letter and answer-key formats such as "B. Anode".
+- The teacher review screen compares the student's selected option against the main answer-key option, not the full answer-key text.
+- Each correct MCQ is worth 1 mark; wrong or blank MCQs are worth 0.
+
+2. Fill-in-the-Gap typed answers
+- The student's saved typed response is read from answers_log, with fallback to answers.
+- Case and repeated whitespace are normalized; the supplied main correct_answer must otherwise match exactly for automatic 1-mark credit.
+- accepted_answers are displayed to the teacher for reference only and are not automatically awarded.
+- Any nonblank typed answer that does not exactly match the main key is flagged for teacher verification. The teacher can accept it for 1/1 or reject it for 0/1.
+- Blank responses receive 0. Missing main answer keys block final publication.
+
+3. Mixed objective exams
+- The Create Examination screen continues to group MCQ and Fill-in-the-Gap together as Objective.
+- Both types are counted at 1 mark each.
+- The teacher review computes their objective score together and requires explicit objective confirmation before publication.
+- Theory remains a separate exam category and retains teacher-awarded marks from 0–10.
+
+4. Submitted-script discovery
+- The teacher's submitted-script query includes status=submitted and status=graded even if submitted_at is null, plus legacy rows with a non-null submitted_at.
+- The script list now paginates through all result pages in batches of 500 and chunks large ID filters to avoid a single-page/default-limit omission.
+- Related exam, question-category, profile, class, mark-count and submission-event reads are paginated/chunked where applicable.
+- Scope: the teacher dashboard lists scripts for examinations returned in that teacher's own My Examinations list (created_by = the logged-in teacher). This change does not expand teacher permissions to other teachers' exams.
+
+5. Data protection
+- SQL 046 replaces the helper and submission trigger function without deleting submission_marks.
+- Objective rows are upserted by submission_id/question_number; theory rows are not deleted by the objective helper.
+- Existing student answers and historical submissions are not rewritten by SQL 046.
+- Results remain provisional until teacher verification and required theory marking are complete.
+
+STATIC CHECKS
+- ZIP integrity: must pass.
+- JavaScript syntax: all inline script blocks in all HTML pages must pass Node syntax checks.
+- Manual/live Supabase and browser workflows are NOT certified by static checks. Use V6_25_TEST_CHECKLIST.txt before a live exam.
+
+DATABASE MIGRATION
+- Run SQL 046 once, after the already-installed V6.24 migrations and the Stage 1 helper/trigger installation.
+- SQL 046 must be the last objective-marking migration in this package. Do not rerun SQL 043 after SQL 046, because SQL 043 is the earlier implementation.
+- SQL 046 does not repair or recalculate historical submissions.
+
+PRE-PACKAGE STATIC TEST RESULTS
+- ZIP archive validation: original V6.24 archive passed (74 files; no corrupt member).
+- JavaScript syntax: 12 inline script blocks across all 6 HTML pages passed Node --check.
+- MCQ regression cases: bare-letter key, full-text option key, correct and incorrect selections passed.
+- Fill-in-the-Gap regression cases: exact main-key matches passed; configured and unconfigured alternatives were not auto-awarded and require teacher review.
+- Source assertions: main-key-only Fill-in-the-Gap logic, manual teacher decision control, submitted/graded fallback, and paginated submission retrieval were present.
+
+LIMITATION
+These are source/package checks, not a live browser test against the school's Supabase database. The live test checklist remains required before an actual examination.

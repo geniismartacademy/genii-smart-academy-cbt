@@ -81,10 +81,19 @@ BEGIN
     RAISE EXCEPTION 'This examination is not available to this student.';
   END IF;
 
+  -- Count only questions belonging to this exam's configured category.
+  -- Legacy mixed-type pools must not make the question limit look satisfiable
+  -- when too few objective or theory questions are actually available.
   SELECT count(*) INTO v_pool_count
   FROM public.exam_questions eq
   JOIN public.questions q ON q.id = eq.question_id
-  WHERE eq.exam_id = p_exam_id AND COALESCE(q.is_active, true) = true;
+  WHERE eq.exam_id = p_exam_id
+    AND COALESCE(q.is_active, true) = true
+    AND (
+      (v_exam.exam_type = 'objective' AND q.question_type IN ('mcq', 'fill_gap'))
+      OR
+      (v_exam.exam_type <> 'objective' AND q.question_type = 'theory')
+    );
 
   IF v_pool_count < 1 THEN
     RAISE EXCEPTION 'The teacher has not added questions to this examination.';

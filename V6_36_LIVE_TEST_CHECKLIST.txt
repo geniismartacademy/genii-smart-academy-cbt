@@ -1,0 +1,33 @@
+GENII SMART ACADEMY CBT — V6.36 CONTROLLED LIVE TEST CHECKLIST
+
+Preparation
+[ ] Back up the live Supabase database.
+[ ] Confirm SQL 051 is already installed.
+[ ] Apply only 053_objective_marking_consistency_patch.sql on the existing database.
+[ ] Deploy the website files while preserving their directory structure.
+[ ] Use a dedicated controlled student account and a test exam, not a real student's active examination.
+
+Objective marking cases
+[ ] MCQ: correct selected letter; expect 1 mark and Correct.
+[ ] MCQ: incorrect selected letter; expect 0 and Incorrect.
+[ ] MCQ: key stored as "C Difficulty: easy"; select C; expect 1 and Correct.
+[ ] MCQ: full option text response where the key is a letter; verify the option-text fallback.
+[ ] Fill-in-Gap: exact answer with case/punctuation differences; expect 1 and Correct.
+[ ] Fill-in-Gap: key stored with trailing "Difficulty: ..." metadata; expect a correct normalized match.
+[ ] Fill-in-Gap: answer matching a configured accepted_answers alternative; expect 1 and Correct.
+[ ] Missing answer key: expect 0 and "Missing answer key — teacher review required".
+[ ] Teacher-marked row: confirm marked_by is not null and that the existing teacher mark is unchanged.
+
+Student exam flow
+[ ] Published assigned exam appears on the student dashboard.
+[ ] Student starts the controlled test and receives its questions.
+[ ] Student answer autosaves.
+[ ] Student leaves and resumes the same in-progress submission.
+[ ] Saved question order and saved answers remain unchanged after resume.
+[ ] Submitted attempt cannot be restarted as a new attempt; teacher retake flow remains separate.
+
+Post-test checks
+[ ] Verify score, max_score, and percentage for the controlled test.
+[ ] Verify is_graded remains false and result_published remains false until teacher action.
+[ ] Verify no unrelated submissions or exam records changed.
+[ ] Do not use the test result as proof that historical submissions were regraded; SQL 053 does not regrade history.

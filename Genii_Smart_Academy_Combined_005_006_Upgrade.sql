@@ -191,58 +191,168 @@ ALTER TABLE public.profiles
 UPDATE public.profiles SET must_change_password=false
 WHERE role IN ('admin','teacher','student') AND must_change_password=true;
 
+-- Objective marking: MCQ auto-marks; Fill-in-the-Gap auto-marks only exact main-key
+-- matches (case/whitespace insensitive). Other typed gaps await teacher verification.
 CREATE OR REPLACE FUNCTION public.cbt_auto_mark_objective_submission()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public, pg_temp AS $$
 DECLARE
+  v_exam_type text;
   v_type text;
   v_qid bigint;
   v_answer text;
   v_key text;
+  v_key_text text;
   v_accept jsonb;
   v_qtext text;
+  v_options jsonb;
   v_no integer := 0;
   v_total numeric := 0;
   v_max integer := 0;
   v_correct boolean;
+  v_student_choice text;
+  v_key_choice text;
+  v_student_norm text;
+  v_key_norm text;
+  v_key_option_norm text;
+  v_option text;
+  v_candidate text;
+  v_candidate_text text;
+  v_candidate_choice text;
+  v_candidate_norm text;
+  v_grade text;
 BEGIN
-  IF NEW.status <> 'submitted' OR OLD.status = 'submitted' OR NEW.exam_id IS NULL THEN
+  IF NEW.status <> 'submitted' OR OLD.status <> 'in_progress' OR NEW.exam_id IS NULL THEN
     RETURN NEW;
   END IF;
-  SELECT exam_type INTO v_type FROM public.exams WHERE id=NEW.exam_id;
-  IF v_type <> 'objective' THEN RETURN NEW; END IF;
-  -- Tell the Phase 3 guard that this objective submission is being graded by this trusted trigger.
+  IF COALESCE(NEW.is_graded,false) OR COALESCE(NEW.result_published,false)
+     OR NEW.graded_by IS NOT NULL OR NEW.graded_at IS NOT NULL
+     OR NEW.teacher_feedback IS NOT NULL THEN
+    RETURN NEW;
+  END IF;
+  SELECT exam_type INTO v_exam_type FROM public.exams WHERE id=NEW.exam_id;
+  IF v_exam_type <> 'objective' THEN RETURN NEW; END IF;
   PERFORM set_config('app.cbt_auto_marking','on',true);
 
-  DELETE FROM public.submission_marks WHERE submission_id=NEW.id;
   FOR v_qid IN SELECT jsonb_array_elements_text(COALESCE(NEW.question_order,'[]'::jsonb))::bigint
   LOOP
     v_no := v_no + 1;
-    SELECT question_type, question_text INTO v_type, v_qtext FROM public.questions WHERE id=v_qid;
-    SELECT correct_answer, accepted_answers INTO v_key, v_accept
-      FROM public.question_answer_keys WHERE question_id=v_qid;
-    v_answer := COALESCE(NEW.answers_log, NEW.answers, '{}'::jsonb)->>(v_qid::text);
-    v_correct := false;
-    IF v_answer IS NOT NULL AND v_key IS NOT NULL THEN
-      IF v_type='mcq' THEN
-        v_correct := lower(trim(v_answer))=lower(trim(v_key));
-      ELSIF v_type='fill_gap' THEN
-        v_correct := lower(trim(v_answer))=lower(trim(v_key)) OR EXISTS (
-          SELECT 1 FROM jsonb_array_elements_text(COALESCE(v_accept,'[]'::jsonb)) AS accepted(value)
-          WHERE lower(trim(accepted.value))=lower(trim(v_answer))
-        );
-      END IF;
+    SELECT question_type, question_text, options
+      INTO v_type, v_qtext, v_options
+    FROM public.questions WHERE id=v_qid;
+
+    IF lower(COALESCE(v_type,'')) NOT IN ('mcq','fill_gap') THEN
+      CONTINUE;
     END IF;
-    INSERT INTO public.submission_marks(submission_id,question_id,question_number,question_text_snapshot,student_answer,awarded_mark,grade_description,marked_at)
-    VALUES(NEW.id,v_qid,v_no,COALESCE(v_qtext,''),v_answer,CASE WHEN v_correct THEN 10 ELSE 0 END,
-      CASE WHEN v_correct THEN 'Correct' ELSE 'Incorrect' END,now());
-    v_max := v_max + 10;
-    IF v_correct THEN v_total := v_total + 10; END IF;
+
+    SELECT correct_answer, accepted_answers
+      INTO v_key, v_accept
+    FROM public.question_answer_keys WHERE question_id=v_qid;
+
+    -- An explicit blank in answers_log must not fall back to an older value in answers.
+    IF jsonb_typeof(NEW.answers_log)='object' AND NEW.answers_log ? v_qid::text THEN
+      v_answer := NULLIF(btrim(NEW.answers_log ->> v_qid::text),'');
+    ELSE
+      v_answer := NULLIF(btrim(NEW.answers ->> v_qid::text),'');
+    END IF;
+
+    v_key_text := btrim(regexp_replace(COALESCE(v_key,''),
+      '[[:space:]]*[|,;:–—-]?[[:space:]]*Difficulty[[:space:]]*:.*$','','i'));
+    v_student_norm := regexp_replace(lower(btrim(COALESCE(v_answer,''))),'[^[:alnum:]]+','','g');
+    v_key_norm := regexp_replace(lower(v_key_text),'[^[:alnum:]]+','','g');
+    v_correct := false;
+    v_grade := 'Unanswered';
+    v_student_choice := NULL;
+    v_key_choice := NULL;
+    v_key_option_norm := NULL;
+
+    IF NULLIF(v_key_text,'') IS NULL THEN
+      v_grade := 'Missing answer key — teacher review required';
+    ELSIF NULLIF(btrim(COALESCE(v_answer,'')),'') IS NOT NULL THEN
+      IF lower(v_type)='mcq' THEN
+        v_student_choice := substring(upper(btrim(v_answer))
+          FROM '^([A-D])([[:space:]]*[.)|:–—-]|[[:space:]]|$)');
+        v_key_choice := substring(upper(v_key_text)
+          FROM '^([A-D])([[:space:]]*[.)|:–—-]|[[:space:]]|$)');
+
+        IF v_student_choice IS NOT NULL AND v_key_choice IS NOT NULL THEN
+          v_correct := v_student_choice = v_key_choice;
+        ELSE
+          IF v_key_choice IS NOT NULL AND jsonb_typeof(v_options)='array' THEN
+            FOR v_option IN SELECT jsonb_array_elements_text(v_options)
+            LOOP
+              IF substring(upper(btrim(v_option))
+                FROM '^([A-D])([[:space:]]*[.)|:–—-]|[[:space:]]|$)') = v_key_choice THEN
+                v_key_option_norm := regexp_replace(lower(btrim(regexp_replace(
+                  v_option,'^[A-D][[:space:]]*[.)|:–—-][[:space:]]*','','i'))),
+                  '[^[:alnum:]]+','','g');
+                EXIT;
+              END IF;
+            END LOOP;
+          END IF;
+          v_correct := (v_student_norm<>'' AND v_student_norm=v_key_norm)
+            OR (v_key_option_norm IS NOT NULL AND v_student_norm=v_key_option_norm);
+        END IF;
+
+        -- Configured MCQ alternatives remain supported.
+        IF NOT v_correct AND jsonb_typeof(v_accept)='array' THEN
+          FOR v_candidate IN SELECT jsonb_array_elements_text(v_accept)
+          LOOP
+            v_candidate_text := btrim(regexp_replace(COALESCE(v_candidate,''),
+              '[[:space:]]*[|,;:–—-]?[[:space:]]*Difficulty[[:space:]]*:.*$','','i'));
+            v_candidate_choice := substring(upper(split_part(v_candidate_text,'|',1))
+              FROM '^([A-D])([[:space:]]*[.)|:–—-]|[[:space:]]|$)');
+            v_candidate_norm := regexp_replace(lower(v_candidate_text),'[^[:alnum:]]+','','g');
+            IF (v_student_choice IS NOT NULL AND v_candidate_choice IS NOT NULL
+                AND v_student_choice=v_candidate_choice)
+               OR (v_candidate_norm<>'' AND v_student_norm=v_candidate_norm) THEN
+              v_correct := true;
+              EXIT;
+            END IF;
+          END LOOP;
+        END IF;
+      ELSE
+        -- Fill-in-Gap: only exact main-key matches qualify; ignore case and repeated whitespace.
+        v_correct := lower(regexp_replace(btrim(COALESCE(v_answer,'')),'[[:space:]]+',' ','g'))
+          = lower(regexp_replace(btrim(COALESCE(v_key_text,'')),'[[:space:]]+',' ','g'));
+      END IF;
+
+      v_grade := CASE
+        WHEN v_correct THEN 'Correct'
+        WHEN lower(v_type)='fill_gap' THEN 'Awaiting teacher verification'
+        ELSE 'Incorrect'
+      END;
+    END IF;
+
+    INSERT INTO public.submission_marks(
+      submission_id,question_id,question_number,question_text_snapshot,
+      student_answer,awarded_mark,grade_description,marked_at
+    ) VALUES (
+      NEW.id,v_qid,v_no,COALESCE(v_qtext,''),v_answer,
+      CASE WHEN v_correct THEN 1 ELSE 0 END,v_grade,now()
+    )
+    ON CONFLICT (submission_id,question_number)
+    DO UPDATE SET
+      question_id=EXCLUDED.question_id,
+      question_text_snapshot=EXCLUDED.question_text_snapshot,
+      student_answer=EXCLUDED.student_answer,
+      awarded_mark=EXCLUDED.awarded_mark,
+      grade_description=EXCLUDED.grade_description,
+      marked_at=now()
+    WHERE submission_marks.marked_by IS NULL
+      AND submission_marks.teacher_feedback IS NULL;
   END LOOP;
-  -- Publish a provisional objective score immediately; final release remains teacher-controlled.
+
+  SELECT COALESCE(SUM(sm.awarded_mark),0), COUNT(*)::integer
+    INTO v_total, v_max
+  FROM public.submission_marks sm
+  JOIN public.questions q ON q.id=sm.question_id
+  WHERE sm.submission_id=NEW.id
+    AND lower(q.question_type) IN ('mcq','fill_gap');
+
   NEW.total_score := v_total;
   NEW.score := v_total;
   NEW.max_score := v_max;
-  NEW.percentage := CASE WHEN v_max > 0 THEN round((v_total / v_max) * 100, 2) ELSE 0 END;
+  NEW.percentage := CASE WHEN v_max>0 THEN round((v_total/v_max)*100,2) ELSE 0 END;
   NEW.is_graded := false;
   NEW.graded_at := NULL;
   NEW.result_published := false;

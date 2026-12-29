@@ -1,0 +1,50 @@
+GENII SMART ACADEMY CBT — V6.24 CONSOLIDATED TEST CHECKLIST
+
+Do these checks with disposable test accounts / exams where possible. Do not use a live examination with students until the full test pass is complete.
+
+A. Student Current Examination and resume
+[ ] A student assigned to a published subject sees the matching current examination.
+[ ] A student excluded from a specific exam does not see it or receive its questions.
+[ ] A student with an individual retake grant sees only that retake.
+[ ] Clicking Start opens the question panel; the dashboard does not become blank.
+[ ] If Start is clicked twice or the first response is interrupted, the existing in-progress attempt is returned rather than creating a duplicate.
+[ ] Resume restores the original question order and previously saved answers.
+[ ] If answers_log is empty but legacy answers contains responses, the student and teacher views still read the saved responses; answers_log takes precedence when both contain the same question.
+[ ] An unfinished attempt remains visible after the exam schedule ends or the exam is disabled, unless the student is explicitly excluded.
+[ ] A submitted attempt cannot be restarted as a new attempt; the one-attempt rule remains in force.
+[ ] A page-opening error restores the dashboard and leaves the attempt available for Resume.
+
+B. Objective automatic marking and teacher verification
+[ ] Each correct MCQ earns exactly 1 mark.
+[ ] Only an exact main-key fill-in-the-gap answer earns automatic 1 mark (case/whitespace variations ignored); accepted alternatives remain for teacher verification.
+[ ] Wrong and unanswered objective questions earn 0 marks.
+[ ] Objective maximum score equals the number of objective questions, not 10 times that number.
+[ ] The teacher sees the student's answer, the correct answer, and the automatic check.
+[ ] Objective marks are read-only in the teacher marking screen; the teacher cannot change a correct answer to 10 marks.
+[ ] The teacher must confirm the objective review before a final result can be published.
+[ ] Missing objective answer keys prevent final publication and are clearly identified.
+[ ] Student results remain provisional and unpublished until teacher verification is complete.
+
+C. Theory marking and combined totals
+[ ] Theory questions accept teacher-awarded marks from 0 through 10.
+[ ] Existing theory marks load unchanged when the teacher opens a script.
+[ ] Blank student answers on paper-marked theory scripts do not erase teacher-awarded marks.
+[ ] Theory maximum score equals 10 per theory question.
+[ ] Combined maximum score equals objective question count plus 10 times theory question count.
+[ ] Partial theory marks can be saved without publishing a final result.
+[ ] A fully marked script can be published by the teacher.
+
+D. Teacher dashboard and reports
+[ ] Objective scripts awaiting verification appear under Awaiting marking / Awaiting teacher verification, not Partially marked.
+[ ] Theory scripts with some marks saved appear as Partially marked.
+[ ] Published scripts appear as Marked and published.
+[ ] Filters for exam title, subject, class, student, question category, marking status, submission type and dates work together.
+[ ] Student names and IDs appear correctly on script cards.
+[ ] Student results show provisional score until final publication.
+
+E. Regression and data protection
+[ ] Question bank, exam creation, published exam question viewer and filters still work.
+[ ] Script deletion still removes only the selected script and related files.
+[ ] No existing submission, student answer, question order, theory mark, retake grant or exclusion was deleted by SQL 043–045.
+[ ] SQL 043 changes future objective marking only; SQL 044–045 preserve existing attempts and enforce exclusions.
+[ ] No RLS policy was disabled and no answer key is exposed to students before publication.

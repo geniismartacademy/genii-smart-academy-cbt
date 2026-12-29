@@ -1,0 +1,79 @@
+GENII SMART ACADEMY CBT — V6.34 STUDENT EXAM VISIBILITY & RESUME REPAIR
+
+PURPOSE
+This release repairs the student exam-list / launch / resume path using the
+actual installed Supabase function definitions supplied for this project.
+
+PRESERVATION
+- Does not delete, merge, rename, disable, or recreate any exam.
+- Teacher-created duplicate exam records remain separate.
+- Missed-exam and targeted-retake arrangements remain intact.
+- Does not update or delete submissions, answers, question orders, marks,
+  teacher decisions, or published results.
+- SQL 044 and SQL 045 replace only two SECURITY DEFINER RPC function bodies.
+
+WHAT THE REPAIR DOES
+1. SQL 044: get_student_visible_exams()
+   - Keeps normal published-exam eligibility rules for new attempts.
+   - Also returns the student's own in-progress attempts so the student can
+     find and resume them even if the exam's publication/schedule/assignment
+     metadata later changes.
+   - Existing per-student exclusions continue to block visibility/access.
+
+2. SQL 045: start_student_exam(uuid)
+   - If the student already has an in-progress attempt for that exact exam ID,
+     returns that same submission and its saved question order/questions.
+   - Does not create a second attempt or reset saved answers.
+   - Submitted/graded attempts remain protected by the one-attempt rule.
+   - New attempts still require the exact exam to be published, available to
+     the student, within schedule, and to have a valid active question pool.
+
+3. student_dashboard.html
+   - Already includes recovery of questions from the saved submission if the
+     start RPC response omits the question array.
+   - Already includes a Resume Examination action for in-progress submissions.
+   - This release keeps that dashboard behavior and packages the matching
+     SQL migrations together.
+
+INSTALLATION — LIVE SUPABASE
+1. Back up the live Supabase database.
+2. In the SAME Supabase project used by the live CBT website, run:
+      044_student_in_progress_exam_visibility.sql
+   Then run:
+      045_resume_existing_student_attempts.sql
+3. Confirm each script completes successfully. Do not run them simultaneously.
+4. Deploy the website files from the ZIP root to the existing hosting site.
+   Do not deploy the ZIP as a nested folder.
+5. Test first with a controlled student account and a non-live test exam:
+   - A published assigned exam appears.
+   - Start Examination opens its questions.
+   - Refresh/reopen while in progress; Resume Examination returns the same
+     attempt and saved question order.
+   - A submitted attempt is not silently restarted.
+   - A targeted retake remains a distinct exam and remains accessible only
+     to students with its retake grant.
+
+IMPORTANT EXISTING DATA LIMITATION
+The previously reported 11 in-progress attempts with an empty question_order
+and no active questions available for their corresponding exam records cannot
+be reconstructed by these migrations: the saved attempt contains no question
+IDs to restore. These rows are left untouched. Do not delete or reset them.
+For an affected student, the teacher should use the existing individual
+retake arrangement to issue a new, separately identified retake exam with
+questions attached.
+
+SCOPE / VERIFICATION
+- Based on the actual live definitions supplied for:
+  get_student_visible_exams(), start_student_exam(uuid), and
+  get_student_submission_questions(bigint).
+- The current live definitions did not contain the in-progress visibility
+  branch from SQL 044 or the resume-existing-attempt branch from SQL 045.
+- The student dashboard inline JavaScript passed Node syntax checks.
+- ZIP integrity was checked.
+- This package has NOT been executed against the live Supabase database,
+  browser-tested against the school's live project, or deployed. The live
+  SQL installation and controlled student test are still required.
+
+DO NOT RUN SQL 051 AS PART OF THIS EXAM-LAUNCH REPAIR.
+SQL 051 is an unrelated objective-marking change and requires its own schema
+and trigger review. This V6.34 repair does not modify objective marking.

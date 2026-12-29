@@ -1,0 +1,29 @@
+GENII SMART ACADEMY CBT — V6.24 CONSOLIDATED REPAIR NOTES
+
+Base package: V6.23 Student Exam Visibility Repair.
+
+Included website corrections
+1. Teacher marking now calculates MCQ and fill-in-the-gap questions as 1 mark each.
+2. Objective questions are automatically scored from the saved answer key and shown read-only to the teacher. The teacher must explicitly confirm the objective review before final publication.
+3. Theory questions remain teacher-marked, with a range of 0–10 marks per question. Existing theory marks are loaded into the marking screen and are not replaced by the objective calculation.
+4. Final score maximum is calculated as: number of objective questions + (number of theory questions × 10).
+5. Objective scripts with automatic marks but no teacher verification are labelled “Awaiting teacher verification”, not “Partially marked”. Theory scripts with some manual marks remain “Partially marked”.
+6. The teacher script list now checks both is_graded and result_published before labelling a script fully marked and published.
+7. Student examination loading no longer directly queries the exclusions table from the browser. The secure visibility RPC is the source of truth for exclusions.
+8. The exam screen renders and validates its question panel before hiding the dashboard. If opening fails, the dashboard is restored and the attempt is preserved for Resume Examination.
+9. Student and teacher answer readers merge the legacy answers and answers_log objects, with answers_log taking precedence, so an empty log no longer hides older saved answers.
+
+New SQL files
+- 043_objective_marking_rule_and_answer_fallback.sql: updates the future objective auto-mark trigger to 1 mark per correct MCQ/fill-gap answer, and merges answers/answers_log safely. It does not rewrite historical submissions or marks.
+- 044_student_in_progress_exam_visibility.sql: returns a student's own unfinished attempts from get_student_visible_exams even if the exam was later disabled, its schedule ended, or assignment metadata changed. Explicit per-exam exclusions still block access.
+
+- 045_resume_existing_student_attempts.sql: the start RPC returns the existing unfinished attempt and its saved question order/answers rather than rejecting a second start request. It also counts only eligible MCQ/fill-gap or theory questions for the selected exam category, preventing mixed-type pools from producing an incorrect available-question count. Submitted attempts remain protected.
+
+Database safety
+- Run SQL 043, SQL 044, and SQL 045 once, after the existing CBT migrations.
+- Do not rerun the older combined 005/006 upgrade or earlier numbered migrations. The combined upgrade file in this ZIP has also been aligned for new installations, but it is not a rerun instruction for the live project.
+- Neither new migration deletes or rewrites existing exams, questions, submissions, student answers, theory marks, retake permissions, or exclusions.
+- Historical objective scores already corrected in the live database are not recalculated by SQL 043. The teacher screen recomputes objective marks from answer keys when a teacher opens and verifies a script.
+
+Testing status
+See V6_24_TEST_CHECKLIST.txt for the complete manual test plan. Static source checks and ZIP integrity checks are performed before release. Live Supabase and browser testing have not yet been performed. Do not deploy until the consolidated test pass is complete.

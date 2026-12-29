@@ -249,8 +249,9 @@ In the student's published marked-script review:
 - The student's chosen option is highlighted BLUE when it is incorrect.
 - If the student selected the correct option, it remains RED and is labelled both
   "Your choice" and "Correct" so the two meanings remain clear.
-- For objective fill-in-the-gap questions, the correct/accepted answer is shown
-  in RED and the student's response in BLUE.
+- For objective fill-in-the-gap questions, the main answer key is shown separately
+  from configured alternatives; the student's response is shown in BLUE. Configured
+  alternatives are teacher-review references and do not receive automatic credit.
 - Theory questions continue to show the student's response and teacher marking;
   the teacher's manual feedback remains authoritative.
 
@@ -2565,7 +2566,7 @@ Update:
 - Teacher script review now loads each submitted question's type and options.
 - It loads the matching objective answer key from question_answer_keys.
 - MCQ review identifies the student's selected option and highlights the correct option.
-- Fill-in-the-Gap review displays the student's response, the correct answer and accepted alternatives, and a normalized correctness check (case and repeated whitespace are ignored).
+- Fill-in-the-Gap review displays the student's response, the main answer key and configured alternatives separately. Only the main key is checked for automatic credit (case and repeated whitespace are ignored); alternatives remain for teacher verification.
 - Theory answers remain available for manual marking.
 - Existing marks, feedback, publication workflow, student result view and disabled automatic inactivity logout are retained.
 
@@ -2915,3 +2916,8 @@ Validation in this package
 --------------------------
 Admin dashboard inline JavaScript syntax check passed. ZIP integrity check passed.
 The live Netlify site and Supabase RPC were not tested from this build environment.
+
+
+## V6.24 CONSOLIDATED REPAIR
+
+See `V6_24_CONSOLIDATED_REPAIR_NOTES.txt` for the objective marking, teacher verification, unfinished-attempt visibility, and deployment guidance. New SQL migrations 043, 044 and 045 are supplied separately.

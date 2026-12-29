@@ -1,0 +1,37 @@
+GENII SMART ACADEMY CBT — V6.33 PERMANENT MARKING FIX
+
+What changed:
+1. Added 051_permanent_objective_marking_repair.sql.
+   - Replaces the objective marking helper and the submission trigger function.
+   - MCQ comparison accepts option letters, option text, and displayed answer strings
+     such as "B — B. Madam", and answer keys with trailing pipe metadata.
+   - Fill-in-the-Gap continues to auto-award only an exact main-key match.
+   - Typed alternatives remain pending teacher verification.
+   - Existing teacher-marked rows are protected.
+   - Trigger is recreated so submitted objective attempts use the repaired helper.
+
+2. Updated teacher_dashboard.html:
+   - An unverified automatic MCQ mark is no longer treated as an immutable teacher decision.
+   - Teacher review recalculates it against the current question/options and answer key.
+   - Saving the review updates a mismatched automatic MCQ mark.
+   - Explicit teacher-marked decisions remain authoritative and are not overwritten.
+
+INSTALLATION — IMPORTANT:
+1. Back up the live Supabase database first.
+2. Run SQL 051 once in the SAME Supabase project used by the CBT app.
+3. Confirm it completes without SQL errors.
+4. Deploy the updated teacher_dashboard.html and the other website files from this ZIP
+   to the same hosting location used by the school.
+5. Test with a controlled test student and a non-live test exam before another live exam.
+
+CURRENT / HISTORICAL ATTEMPTS:
+This migration does not bulk-rewrite historical marks or publish any results.
+For the exam already taken, open the student's script after deploying the updated
+dashboard. The teacher review screen will recalculate unteacher-marked MCQ rows.
+Save review (keep unpublished) to persist corrected automatic MCQ marks. Teacher-
+marked rows remain protected. Do not publish until the teacher has verified the script.
+
+LIMITATIONS:
+I cannot connect to the school's Supabase project or hosting from this chat, so I have
+not executed the SQL or deployed the website. A corrected ZIP is not a live deployment.
+Run the migration and deploy the dashboard for the correction to take effect.

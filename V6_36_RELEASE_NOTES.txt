@@ -1,0 +1,18 @@
+GENII SMART ACADEMY CBT — V6.36 RELEASE NOTES
+
+V6.36 adds SQL 053, an objective-marking consistency patch based on the live function behavior reviewed during the current support session.
+
+Marking changes for future objective submissions:
+- Strips trailing Difficulty metadata from the main answer key and accepted alternatives.
+- Compares MCQ option letters when both student answer and key contain letters.
+- Retains MCQ full-option-text fallback.
+- Compares Fill-in-Gap answers after normalization against the main key and configured accepted alternatives.
+- Uses "Missing answer key — teacher review required" when no usable answer key exists.
+- Preserves existing teacher-mark protection.
+
+Important:
+- SQL 053 does not regrade historical submissions.
+- It does not modify existing submission_marks rows as a migration action.
+- It does not change exam records, retake assignments, student answers, question orders, or published results.
+- For an existing database where SQL 051 is already installed, apply SQL 053 only. Do not rerun SQL 044, 045, or 051.
+- Controlled live testing is still required before general production use.

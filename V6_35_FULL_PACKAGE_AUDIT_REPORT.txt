@@ -1,0 +1,35 @@
+GENII SMART ACADEMY CBT — V6.35 PACKAGE AUDIT REPORT
+
+Audit scope
+- Inspected every entry in the supplied V6.34 ZIP (96 entries).
+- Rechecked SQL 044, SQL 045, SQL 051, the student dashboard launch/resume flow, shared deployment files, and existing SQL 043–050 context.
+- Reviewed the supplied live function-definition export for get_student_visible_exams(), start_student_exam(uuid), and get_student_submission_questions(bigint).
+
+Passed checks
+- ZIP CRC/integrity: passed; no corrupt entries found.
+- HTML parsing: all 6 HTML files parsed successfully.
+- JavaScript syntax: all extracted inline JavaScript blocks and standalone .js files passed `node --check`.
+- Student launch flow: dashboard calls start_student_exam(p_exam_id), accepts the returned `submission` and `questions`, and falls back to get_student_submission_questions(p_submission_id) if needed.
+- Student resume flow: dashboard reads the existing in-progress submission and retrieves its saved question list by submission ID.
+- SQL 044 return-column signature matches the supplied live function export.
+- SQL 045 RPC signature matches the supplied live function export; its response keys match the dashboard's `submission` and `questions` handling.
+- Exam records are not merged, deleted, renamed, or disabled by SQL 044/045/051/052.
+
+Findings / limitations
+1. The old README.md described V6.21 and referred to a nested folder that is not in this archive. It has been replaced with accurate V6.35 deployment and migration guidance.
+2. SQL 051 had one marking-label edge case: when an objective question had no answer key, it left the answer at zero and labelled it `Incorrect`, which could mislead teachers. SQL 052 corrects this by labelling the item `Missing answer key — teacher review required`. It preserves the existing teacher-mark protection and does not rewrite historical marks.
+3. SQL 051/052 affect future objective marking only. They do not automatically correct historical marking records.
+4. The 11 previously identified in-progress attempts with empty question_order and no questions attached to their exam records cannot be reconstructed by SQL 044/045. They remain untouched and require the existing teacher-issued individual retake process.
+5. No live Supabase, production browser, or hosting access was available. The user reported successful execution of SQL 044, 045, and 051; that report was not independently checked. Production student start/resume and marking tests are still required.
+
+GitHub file-size check
+- Archive size is approximately 0.3 MB.
+- Largest extracted file is PROJECT_DOCUMENTATION_COMBINED.md at 172,132 bytes (about 0.16 MiB).
+- No individual file in this ZIP is near GitHub's 100 MB limit. Website files must remain separate because the HTML pages reference them by path. A consolidated SQL file is included for convenience.
+- If GitHub still reports a >100 MB object, inspect the rest of the repository and Git history; the offending object is outside this ZIP.
+
+Recommended live checks
+- With a controlled student account, confirm a currently published assigned exam appears, starts, loads questions, saves an answer, and resumes the same submission.
+- Confirm a student with an existing in-progress attempt sees Resume Examination.
+- Submit a controlled objective test covering correct MCQ, incorrect MCQ, exact Fill-in-Gap, alternative Fill-in-Gap, and a question with no answer key; verify teacher-marked rows are unchanged.
+- Do not use an actual student's live exam as the first test.

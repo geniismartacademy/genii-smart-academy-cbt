@@ -1,33 +1,34 @@
-# genii-smart-academy-cbt
-cbt application for assignment, test and exam
+# Genii Smart Academy CBT — V6.40 reliability test package
 
+This V6.40 test package is based on the latest available V6.39 CBT project archive. It retains the manual Save Answers control, background autosave, safer local-cache recovery, and aligns the objective-marking source migration with the latest agreed marking rules. See `V6_38_ANSWER_RECOVERY_AND_SAVE_NOTES.md` for the verified historical repair figures.
 
-## Priority 1–6 academic reporting update
+## Student answer saving
 
-This package includes the student academic progress tracker, teacher feedback display and editing, school-wide academic performance summary, examination timetable screens, and parent WhatsApp link-open history. See `PRIORITY_1_TO_6_IMPLEMENTATION_NOTES.txt` for details and the test checklist.
+- **Save answers now** is visible during an active exam and remains clickable except while its request is in progress.
+- A manual save reports success only after Supabase confirms the updated submission row.
+- Background autosave runs after answer changes, and the app keeps a local recovery cache for unconfirmed changes.
+- On resume, pending locally changed question IDs are restored without allowing an old-format cache to erase a non-empty answer already stored on the server.
+- Final submission requires internet and server confirmation. A browser cache is a recovery aid, not a substitute for a successful server save.
 
-**Required one-time database step:** run `017_academic_progress_timetable_delivery.sql` in the Genii-Smart Academy Supabase project before using the examination timetable, teacher feedback editor, or parent WhatsApp link-open history. This migration adds two new tables and one narrowly scoped feedback RPC; it does not drop or rewrite existing data.
+## Objective marking rules
 
-WhatsApp history records only that the click-to-chat link was opened. It cannot confirm that the message was sent, delivered, or read.
+- MCQ: automatic 1 for a correct leading A–D option letter and 0 for a wrong or blank response when the official key is valid. Appended difficulty metadata is ignored. If both answer and key are non-letter values, normalized exact text comparison is used.
+- Fill-in-the-Gap: automatic 1 only for an exact match to the main official answer key, ignoring case and repeated whitespace.
+- Different Fill-in-the-Gap answers, blanks, missing/placeholder keys, and configured accepted alternatives remain NULL and awaiting teacher verification.
+- Theory is manually marked.
+- Teacher decisions, graded/published scripts, and publication status are protected; no automatic publication is performed.
 
+## Database safety
 
-## Weekly PDF reports and short parent links
+The live CBT database's objective-marking function was already updated during the repair conversation. **Do not rerun SQL 053 or the legacy combined 005/006 upgrade against that live database.** SQL 053 is included as aligned source for a database that still requires the function update, but only apply it after confirming migration state and taking a backup. Do not run historical mass-regrade SQL to repeat completed recovery work.
 
-SQL 020 (`020_weekly_reports_student_accounts_short_parent_links.sql`) has already been run successfully in the existing Genii-Smart Academy CBT Supabase project; do not rerun it for this frontend update. Admin can generate and save a flattened PDF for every active student in the selected week. Students see their official PDFs in their dashboard. Parents receive a short Netlify route (`/r/CODE`) by WhatsApp; the route opens the PDF without requiring a student login. The private parent download link expires after 30 days; students can continue accessing their saved reports from their authenticated dashboard. The WhatsApp URL is an absolute HTTPS Netlify link (not a file:/// URL); see WHATSAPP_CLICKABLE_HTTPS_LINK_FIX.txt. See `WEEKLY_REPORTS_STUDENT_ACCOUNT_AND_SHORT_LINKS_GUIDE.txt`.
+## GitHub and deployment
 
-The `/r/*` short route is handled by the included Netlify `_redirects` file. Publish the complete folder to the existing CBT Netlify site.
+- This ZIP contains 99 files (fewer than the 100-file GitHub web-upload limit).
+- Extract the ZIP and upload the extracted project contents while preserving relative paths. Do not upload the ZIP as a substitute for the website files.
+- Keep the existing CBT Supabase URL and publishable/anon key in `supabase.js`; never put a service-role key in browser code.
+- Test on a dedicated test student and test exam before publishing to Netlify. This package has not been deployed.
 
+## Verification boundary
 
-Latest update: weekly parent reports now list published exams that expired during the selected week without a student submission as **NOT ATTEMPTED**, with an explanatory teacher/school comment. See `NOT_ATTEMPTED_EXAMS_PARENT_REPORT_UPDATE.txt`.
-
-## Bulk WhatsApp parent report sender
-The Admin weekly parent reports section now includes a sequential bulk WhatsApp sender. Generate and save reports first, then start the queue. It opens each parent's individual WhatsApp chat with the child's own 30-day HTTPS report link. The administrator presses Send in WhatsApp and confirms in the dashboard to continue. The queue can be paused/resumed on the same browser. Ordinary WhatsApp cannot confirm delivery to the website, so the sent count is administrator-confirmed, not a WhatsApp delivery receipt. No new SQL is required. See `BULK_WHATSAPP_PARENT_REPORT_SENDER_UPDATE.txt`.
-
-
-## Dashboard navigation and record filters update
-
-- Admin, Teacher and Student dashboards now open with dashboard content sections hidden. Selecting a navigation item displays its corresponding section.
-- Teacher **Mark scripts** includes **Awaiting Scripts** and **Marked Scripts** filters plus text search.
-- Student Current Examination and Results include client-side examination-record search. This is display-only and does not change which examinations the student is permitted to access.
-- Responsive layout refinements support phone, tablet and desktop widths.
-- Offline mode remains on hold; no offline capability or synchronization behaviour has been added.
+Local HTML parsing, JavaScript syntax checks, and ZIP integrity/file-count checks are performed before delivery. Authenticated browser testing and live Supabase writes must still be verified using the controlled checklist. A successful local check does not prove that production RLS, network behaviour, or the live database has been tested.

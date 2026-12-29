@@ -1,0 +1,50 @@
+GENII SMART ACADEMY CBT — V6.25 TEST CHECKLIST
+Use disposable test accounts and a test exam. Do not test on a live exam with students.
+
+A. MCQ marking
+[ ] Key stored as bare letter A/B/C/D: selected correct letter receives 1.
+[ ] Key stored as "B. Full answer text": student selecting B receives 1.
+[ ] Wrong letter receives 0.
+[ ] Blank response receives 0.
+[ ] Keys with trailing imported difficulty notes still match by leading option letter.
+
+B. Fill-in-the-Gap typed answers
+[ ] Exact main-key answer receives 1 automatically (case/whitespace normalization only).
+[ ] Different spelling/wording is not automatically awarded.
+[ ] Configured accepted alternative is displayed to teacher and requires manual verification.
+[ ] Other nonblank typed answer is also flagged for teacher verification.
+[ ] Teacher can accept a typed alternative for 1 or reject it for 0.
+[ ] Blank response receives 0.
+[ ] Missing main answer key blocks final publication.
+
+C. Mixed objective exam
+[ ] One exam contains both MCQ and Fill-in-the-Gap questions.
+[ ] Each question is worth 1 mark.
+[ ] Objective maximum equals the number of MCQ plus Fill-in-the-Gap questions.
+[ ] Total and percentage are correct.
+[ ] Result remains provisional until teacher confirms objective review.
+
+D. Submission discovery and saving
+[ ] Submit attempts from several different student accounts.
+[ ] Every submitted attempt appears in the correct teacher's Submitted Scripts list.
+[ ] Student name, login ID, class, exam title and submission reference are correct.
+[ ] Submitted records with submitted_at null are still detected when status is submitted/graded.
+[ ] More than 500 test submissions are retrieved across pages (if practical to test).
+[ ] Refreshing the script list does not lose any submissions.
+[ ] Saved answers are visible to the teacher, with answers_log taking precedence and answers fallback.
+[ ] Unfinished attempts do not appear as submitted scripts.
+
+E. Teacher verification and theory protection
+[ ] Teacher accepts and rejects alternative Fill-in-the-Gap responses.
+[ ] Teacher objective confirmation is required before publication.
+[ ] Existing theory marks remain unchanged.
+[ ] Theory marks still accept 0–10.
+[ ] Combined maximum is objective count + (theory count × 10) for any supported mixed script.
+[ ] Final publication only occurs after required objective verification and theory marking.
+
+F. Regression
+[ ] Student current exam visibility and resume work.
+[ ] Student dashboard does not go blank when opening an exam.
+[ ] Question bank, exam creation, teacher filters and script deletion still work.
+[ ] Exclusions and individual retakes remain enforced.
+[ ] Student results remain hidden until published.

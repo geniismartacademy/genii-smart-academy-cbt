@@ -1,0 +1,15 @@
+GITHUB LARGE-FILE TROUBLESHOOTING
+
+GitHub's 100 MB limit applies to an individual Git object/file, not to the total size of this ZIP. This archive is about 0.3 MB and its largest file is about 0.16 MiB. No file in this archive needs splitting or Git LFS.
+
+If GitHub still reports a file over 100 MB, it is likely elsewhere in the repository or in an older commit. From the repository root, inspect current files:
+
+  find . -type f -not -path './.git/*' -size +95M -print
+
+Inspect large objects reachable from Git history:
+
+  git rev-list --objects --all | git cat-file --batch-check='%(objecttype) %(objectname) %(objectsize) %(rest)' | sort -k3nr | head -30
+
+If a large file is genuinely required, use Git LFS. If it was accidentally committed and is no longer needed, remove it from the repository and rewrite history only after making a backup and coordinating with collaborators. A new ZIP cannot remove a large object already present in Git history.
+
+Do not merge the HTML, CSS, JS, or image/resource files into a single website file: the pages depend on their current filenames and relative paths. The SQL migration scripts are also provided as one consolidated SQL file for convenience.

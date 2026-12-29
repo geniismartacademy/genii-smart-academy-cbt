@@ -1,0 +1,46 @@
+GENII SMART ACADEMY CBT — CONTROLLED TEST CHECKLIST
+
+Use a dedicated test student and a test exam. Do not test on a real student's active attempt.
+
+A. Student answer saving
+[ ] Start an objective test exam and confirm the Save answers now button is visible.
+[ ] Click Save answers now before typing; button is clickable and returns to normal after the request.
+[ ] Enter an MCQ choice, wait at least 2 seconds, and verify answers_log in Supabase contains it.
+[ ] Change a fill-in-the-gap answer, wait for autosave, and verify the new value in Supabase.
+[ ] Click Save answers now and confirm the message appears only after Supabase returns the updated submission ID.
+[ ] Navigate away to another question and back; answers remain visible.
+[ ] Reload/resume the same attempt on the same device; server-saved answers remain.
+[ ] Simulate a temporary network loss on a test attempt; pending local changes are retained and synchronise after reconnecting.
+[ ] Simulate a transient save failure while still online; confirm the 10-second background retry saves the pending revision before the deadline.
+[ ] Intentionally clear an answer; verify an explicit blank in answers_log is not replaced by an older value from answers.
+[ ] Confirm no question is recorded as answered unless a non-blank response was saved; genuinely blank questions remain unanswered.
+[ ] Submit before the deadline and confirm server status is submitted.
+[ ] Test deadline submission separately; if the latest edit is unconfirmed, the app warns that the server keeps the last confirmed snapshot.
+
+B. Objective marking
+[ ] MCQ: correct option letter receives 1.
+[ ] MCQ: incorrect option letter receives 0.
+[ ] MCQ: key and student answer with appended Difficulty metadata (including ADifficulty: medium) are parsed by leading option letter.
+[ ] MCQ: when both student answer and official key are non-letter values, normalized exact text comparison is used.
+[ ] Fill-in-the-Gap: main-key exact answer receives 1.
+[ ] Fill-in-the-Gap: upper/lower-case variations receive 1.
+[ ] Fill-in-the-Gap: repeated whitespace differences receive 1.
+[ ] Fill-in-the-Gap: punctuation/wording differences remain awaiting teacher verification.
+[ ] Fill-in-the-Gap: configured accepted alternative remains awaiting teacher verification.
+[ ] Fill-in-the-Gap: blank answer remains NULL and Awaiting teacher verification.
+[ ] Missing/placeholder objective key is labelled Awaiting teacher verification with NULL mark, not automatically marked wrong.
+[ ] Theory questions are not automatically marked.
+
+C. Preservation and publication
+[ ] Existing teacher-marked rows and teacher feedback remain unchanged.
+[ ] Graded and published submissions are not modified by automatic marking.
+[ ] No objective-marking operation publishes a result automatically.
+[ ] Teacher cannot publish while a required theory mark is missing.
+[ ] Student answers, question order, retake settings, and exam eligibility remain unchanged.
+
+D. Database and deployment safety
+[ ] Do not rerun SQL 053 or the legacy combined 005/006 upgrade on the already-corrected live CBT database.
+[ ] Do not rerun historical recovery or mass-regrade SQL for the completed 14–24 December work.
+[ ] Confirm the existing CBT Supabase URL and publishable/anon key remain in supabase.js.
+[ ] Confirm no service-role key is present in browser files.
+[ ] Test this ZIP on a staging/test site before publishing to Netlify.

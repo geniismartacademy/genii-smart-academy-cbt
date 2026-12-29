@@ -1,0 +1,27 @@
+GENII SMART ACADEMY CBT — V6.36 SECOND-PASS PACKAGE AUDIT
+
+Packages rechecked
+- Genii_Smart_Academy_CBT_V6_36_Live_Test_Package.zip
+- Genii_Smart_Academy_CBT_V6_36_SQL_Migrations.zip
+- Standalone 053_objective_marking_consistency_patch.sql
+
+Results
+- Main ZIP: 102 entries; CRC/integrity check passed; no duplicate archive paths.
+- SQL ZIP: 8 entries; CRC/integrity check passed; no duplicate archive paths.
+- Main ZIP preserves all 98 entries from the supplied V6.35 audited repair ZIP except the obsolete V6.35 consolidated migration file, which is replaced by the V6.36 consolidated file. README.md is updated; V6.36 additions are present.
+- SQL ZIP preserves the supplied individual migrations 044, 045, 051, and 052 unchanged and includes SQL 053, the V6.36 consolidated migration, notes, and checklist.
+- Individual SQL migration files in the main ZIP and SQL ZIP match byte-for-byte.
+- Six HTML files parsed successfully.
+- Seventeen extracted JavaScript files/inline script blocks passed Node.js syntax checks.
+- SQL 053 was statically reviewed for function signature, key suffix normalization, MCQ letter matching, accepted-answer handling, missing-key labeling, and the marked_by IS NULL upsert guard.
+
+Documentation correction
+- Second-pass review found an ambiguous SQL 053 header comment that could imply SQL 052 must already be installed. The comment is corrected: for an existing database with SQL 051 installed, run SQL 053 only; SQL 053 includes the missing-key label behavior from SQL 052. Do not rerun 044, 045, or 051 if already installed.
+
+Safety and limitations
+- SQL 053 replaces cbt_apply_objective_marks(bigint, jsonb, jsonb, jsonb); it does not issue a historical UPDATE against submissions or submission_marks.
+- The upsert updates only rows where marked_by IS NULL.
+- No exam, retake, question, answer, or published-result rows are modified by the migration itself.
+- SQL was statically reviewed but not executed against a PostgreSQL/Supabase instance. No live Supabase, production hosting, or authenticated student browser was available.
+- Therefore this audit confirms archive integrity and local HTML/JavaScript checks, not successful live database execution or production behavior.
+- SQL 053 does not automatically regrade historical submissions. Controlled live tests remain required.
